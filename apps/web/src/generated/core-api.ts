@@ -278,6 +278,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/assistant/public': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Assistant Public */
+    post: operations['assistant_public_api_assistant_public_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/assistant/console': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Assistant Console */
+    post: operations['assistant_console_api_assistant_console_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/evaluations': {
     parameters: {
       query?: never;
@@ -539,6 +573,11 @@ export interface components {
       /** Revision */
       revision: number;
     };
+    /** AssistantInput */
+    AssistantInput: {
+      /** Question */
+      question: string;
+    };
     /** AuditView */
     AuditView: {
       /** Id */
@@ -745,6 +784,10 @@ export interface components {
       max_seconds: number;
       /** Max Concurrent */
       max_concurrent: number;
+      /** Window Max Calls */
+      window_max_calls: number;
+      /** Window Hours */
+      window_hours: number;
     };
     /** NativeOperationView */
     NativeOperationView: {
@@ -1474,6 +1517,78 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['AgentView'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  assistant_public_api_assistant_public_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AssistantInput'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            [key: string]: unknown;
+          };
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  assistant_console_api_assistant_console_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        authorization?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AssistantInput'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            [key: string]: unknown;
+          };
         };
       };
       /** @description Validation Error */

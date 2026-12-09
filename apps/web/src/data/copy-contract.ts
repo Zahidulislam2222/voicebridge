@@ -57,6 +57,7 @@ export const copyKeys = {
     'usageNotice',
     'viewerNotice',
     'demoNotice',
+    'liveRecords',
     'sessionNotice',
     'loading',
     'simulationNotice',

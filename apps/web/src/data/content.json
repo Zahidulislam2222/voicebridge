@@ -130,7 +130,7 @@
     "audit": "A clear history of your workspace activity."
   },
   "labels": {
-    "demo": "Northline workspace",
+    "demo": "Local workspace",
     "sample": "Northline",
     "operator": "Operator",
     "viewer": "Viewer \u00b7 read only",
@@ -185,7 +185,7 @@
     "connectionNotice": "Manage the tools that support your workflow.",
     "usageNotice": "A clear view of conversations, bookings, and workflow activity.",
     "viewerNotice": "Read-only access. Switch to Operator to make changes.",
-    "demoNotice": "VoiceBridge \u00b7 Northline Home Services",
+    "demoNotice": "Changes on these pages stay in this browser. Nothing is sent and no call is placed.",
     "sessionNotice": "Your workspace, organized around the next conversation.",
     "loading": "Working\u2026",
     "simulationNotice": "From the first hello to the confirmed next step.",
@@ -229,7 +229,8 @@
     "viewContact": "View contact",
     "viewBooking": "View appointment",
     "openCall": "Open conversation",
-    "clearSearch": "Clear search"
+    "clearSearch": "Clear search",
+    "liveRecords": "Sign in for live records"
   },
   "messages": {
     "saved": "Agent draft saved locally.",

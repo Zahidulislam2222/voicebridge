@@ -1,6 +1,6 @@
 import { z } from '../config/schema-runtime';
 import data from './site.json';
-import { publicPageKeys, editorialPageKeys } from '../protocol';
+import { publicPageKeys, editorialPageKeys, legalPageKeys } from '../protocol';
 const text = z.string().min(1);
 const copyKeys = [
   'invalidForm',
@@ -74,9 +74,20 @@ const copyKeys = [
   'preferencesStep',
   'readyStep',
   'voiceLabel',
+  'privacyPolicy',
+  'termsOfUse',
+  'help',
+  'legalNav',
 ] as const;
 const feature = z.object({ id: text, icon: text, title: text, text, detail: text });
 const page = z.object({ eyebrow: text, title: text, text });
+const legalDocument = z.object({
+  id: z.enum(legalPageKeys),
+  eyebrow: text,
+  title: text,
+  intro: text,
+  sections: z.array(z.object({ heading: text, paragraphs: z.array(text).min(1) })).min(1),
+});
 export const siteSchema = z.object({
   nav: z.array(z.object({ id: z.enum(publicPageKeys), label: text })).min(1),
   labels: z.record(z.enum(copyKeys), text),
@@ -174,6 +185,14 @@ export const siteSchema = z.object({
     colors: z.array(text.regex(/^#[a-f0-9]{6}$/i)).length(3),
     lightIntensity: z.number().positive(),
     pointerTilt: z.number().min(0).max(1),
+  }),
+  legal: z.object({
+    contactEmail: z.email(),
+    updated: text,
+    updatedLabel: text,
+    contactLabel: text,
+    privacy: legalDocument.extend({ id: z.literal('privacy') }),
+    terms: legalDocument.extend({ id: z.literal('terms') }),
   }),
   motion: z.object({
     floatDistance: z.number().min(0).max(50),

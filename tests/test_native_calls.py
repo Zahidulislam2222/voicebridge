@@ -221,7 +221,14 @@ def test_native_unknown_never_recreates(app: FastAPI, tmp_path: Any) -> None:
             "recovery": "manual_reconciliation_required",
         }
     ]
-    assert status["limits"] == {"max_seconds": 60, "max_concurrent": 1}
+    expected_limits = {
+        "max_seconds": 60,
+        "max_concurrent": 1,
+        "window_max_calls": 5,
+        "window_hours": 24,
+    }
+    if status["limits"] != expected_limits:
+        pytest.fail(f"limits {status['limits']} != {expected_limits}")
     assert status["entitlements"]["retell"]["state"] == "verified"
     assert native.status(tenant, "different-owner")["operations"] == []
     assert "capability" not in json.dumps(status)
@@ -538,3 +545,63 @@ def test_three_minute_cap_reaches_preflight_override_and_status(
             NativeCallInput(provider="retell", operation_id="test-operation-0060"),
         )
     assert drift.value.code == "native_profile_drift"
+
+
+def test_call_budget_per_window_is_enforced_per_provider(app: FastAPI, tmp_path: Any) -> None:
+    native, seen = prepared_native(app, tmp_path)
+    native.settings = native.settings.model_copy(update={"native_window_max_calls": 2})
+    fake = native.transport.request
+
+    def distinct_calls(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        receipt = fake(*args, **kwargs)
+        return (
+            {**receipt, "call_id": f"test-native-call-{len(seen)}"}
+            if args[0] == "POST"
+            else receipt
+        )
+
+    native.transport.request = distinct_calls
+    tenant = app.state.service.settings.tenant_id
+    for index in range(2):
+        native.create(
+            tenant,
+            "test-owner",
+            NativeCallInput(provider="retell", operation_id=f"budget-op-{index:08d}"),
+        )
+        # End the bound call so only the window budget, not concurrency, can refuse the next one.
+        with app.state.service.sessions.begin() as session:
+            for call in session.scalars(select(Call)):
+                call.state = "ended"
+    with pytest.raises(DomainError) as refused:
+        native.create(
+            tenant,
+            "test-owner",
+            NativeCallInput(provider="retell", operation_id="budget-op-00000002"),
+        )
+    if refused.value.code != "native_call_window_exhausted":
+        pytest.fail(refused.value.code)
+    if len(seen) != 2:
+        pytest.fail("a refused call must not reach the provider")
+    # Calls older than the window no longer count.
+    with app.state.service.sessions.begin() as session:
+        for operation in session.scalars(select(Operation)):
+            operation.result = {
+                **operation.result,
+                "created_at": (now() - timedelta(hours=25)).isoformat(),
+            }
+    native.create(
+        tenant, "test-owner", NativeCallInput(provider="retell", operation_id="budget-op-00000003")
+    )
+    if len(seen) != 3:
+        pytest.fail("an expired window must allow a new call")
+
+
+@pytest.mark.parametrize("field", ["to_number", "phone_number", "customer", "phoneNumberId"])
+def test_call_start_cannot_carry_a_phone_destination(field: str) -> None:
+    # Only browser calls are approved; no phone path exists until an allow-list does.
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError):
+        NativeCallInput.model_validate(
+            {"provider": "retell", "operation_id": "destination-op-0001", field: "+15555550123"}
+        )

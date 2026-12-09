@@ -37,6 +37,7 @@ const copy = z
     resumeExisting: z.string(),
     operation: z.string(),
     limits: z.string(),
+    callBudget: z.string(),
     entitlement: z.string(),
     verifiedAt: z.string(),
     unverified: z.string(),
@@ -56,7 +57,12 @@ type NativeStatus = {
     created_at: string;
     recovery: string;
   }[];
-  limits: { max_seconds: number; max_concurrent: number };
+  limits: {
+    max_seconds: number;
+    max_concurrent: number;
+    window_max_calls: number;
+    window_hours: number;
+  };
   entitlements: Record<Provider, { state: string; verified_at: string | null }>;
 };
 
@@ -311,6 +317,9 @@ export function NativeCallPanel({
             <>
               <p>
                 {copy.limits}: {status.limits.max_seconds}s · {status.limits.max_concurrent} call
+              </p>
+              <p>
+                {status.limits.window_max_calls} {copy.callBudget}: {status.limits.window_hours}
               </p>
               <p>{copy.entitlement}</p>
               {(['retell', 'vapi'] as const).map((name) => (

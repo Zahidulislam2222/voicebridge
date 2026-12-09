@@ -22,6 +22,10 @@ class CallIntentBinding(Input):
     external_id: str = Field(min_length=1, max_length=100)
 
 
+class AssistantInput(Input):
+    question: str = Field(strict=True, min_length=1, max_length=2000)
+
+
 class NativeCallInput(Input):
     provider: Literal["retell", "vapi"]
     operation_id: str = Field(min_length=16, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
@@ -159,6 +163,8 @@ class NativeOperationView(Output):
 class NativeLimitsView(Output):
     max_seconds: int
     max_concurrent: int
+    window_max_calls: int
+    window_hours: int
 
 
 class NativeEntitlementView(Output):

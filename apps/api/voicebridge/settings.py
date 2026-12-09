@@ -168,6 +168,9 @@ class Settings(BaseSettings):
     native_entitlement_ttl_seconds: int = Field(default=900, gt=0, le=7200)
     native_grant_seconds: int = Field(default=120, gt=0)
     native_max_seconds: int = Field(default=60, gt=0, le=180)
+    # Owner-approved call budget per provider account; counted in code, not by hand.
+    native_window_max_calls: int = Field(default=5, ge=1, le=10)
+    native_window_hours: int = Field(default=24, ge=1, le=720)
     native_vapi_media_host_suffix: str = Field(default="daily.co", pattern=r"^[a-z0-9.-]+$")
     native_vapi_model_provider: str = Field(default="openai", pattern=r"^[a-z][a-z0-9_-]{0,39}$")
     tenant_id: str
@@ -178,6 +181,10 @@ class Settings(BaseSettings):
     evaluation_file: Path
     template_file: Path
     profile_file: Path
+    # Help assistant (Phase 11): retrieval-only unless model mode and a key are both set.
+    assistant_file: Path = Path("config/assistant.json")
+    assistant_mode: Literal["retrieval", "model"] = "retrieval"
+    anthropic_key: SecretStr = SecretStr("")
     max_body_bytes: int = Field(gt=0)
     max_document_bytes: int = Field(gt=0)
     pdf_max_pages: int = Field(gt=0)

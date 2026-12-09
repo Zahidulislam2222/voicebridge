@@ -15,7 +15,7 @@ function strings(value: unknown): string[] {
   return [];
 }
 describe('complete public frontend contracts', () => {
-  it('recognizes all eight public routes without accepting unknown routes', () => {
+  it('recognizes all public routes, including legal pages, without accepting unknown routes', () => {
     for (const page of publicPageKeys) expect(isPublicPage(page)).toBe(true);
     expect(isPublicPage('unknown')).toBe(false);
     expect(isPublicPage('overview')).toBe(false);
@@ -29,6 +29,29 @@ describe('complete public frontend contracts', () => {
     const changed = structuredClone(raw);
     changed.visual.maxPixelRatio = 8;
     expect(() => validateSite(changed)).toThrow();
+  });
+  it('publishes privacy and terms pages with AI disclosure and a real contact', () => {
+    for (const page of ['privacy', 'terms'] as const) {
+      expect(isPublicPage(page)).toBe(true);
+      const html = renderToStaticMarkup(<Showcase page={page} />);
+      expect(html).toContain(`data-public-page="${page}"`);
+      expect(html).toContain(`mailto:${site.legal.contactEmail}`);
+      expect(html).toContain(site.legal.updated);
+    }
+    const privacy = renderToStaticMarkup(<Showcase page="privacy" />);
+    expect(privacy).toContain('You are talking to an AI');
+    expect(privacy).not.toMatch(/\b(?:compliant|certified|guaranteed)\b/i);
+    const home = renderToStaticMarkup(<Showcase />);
+    expect(home).toContain('href="#/privacy"');
+    expect(home).toContain('href="#/terms"');
+  });
+  it('rejects legal content with a wrong identity or an invalid contact', () => {
+    const wrongId = structuredClone(raw);
+    (wrongId.legal.privacy as { id: string }).id = 'terms';
+    expect(() => validateSite(wrongId)).toThrow();
+    const badEmail = structuredClone(raw);
+    badEmail.legal.contactEmail = 'not-an-email';
+    expect(() => validateSite(badEmail)).toThrow();
   });
   it('rejects duplicate public content identities', () => {
     const changed = structuredClone(raw);

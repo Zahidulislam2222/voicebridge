@@ -127,7 +127,12 @@ class NativeCalls:
                 )
         return {
             "operations": operations,
-            "limits": {"max_seconds": self.settings.native_max_seconds, "max_concurrent": 1},
+            "limits": {
+                "max_seconds": self.settings.native_max_seconds,
+                "max_concurrent": 1,
+                "window_max_calls": self.settings.native_window_max_calls,
+                "window_hours": self.settings.native_window_hours,
+            },
             "entitlements": {
                 provider: self._entitlement_status(provider) for provider in ("retell", "vapi")
             },
@@ -513,6 +518,20 @@ class NativeCalls:
                             continue
                     if operation.result["state"] != "DONE":
                         raise DomainError("native_call_capacity_reached", 429)
+                window_start = now() - timedelta(hours=settings.native_window_hours)
+                used = 0
+                for operation in active:
+                    try:
+                        created = datetime.fromisoformat(operation.result["created_at"])
+                    except (KeyError, TypeError, ValueError):
+                        created = None
+                    # Unreadable timestamps count against the budget rather than escape it.
+                    if operation.result.get("provider") == value.provider and (
+                        created is None or created >= window_start
+                    ):
+                        used += 1
+                if used >= settings.native_window_max_calls:
+                    raise DomainError("native_call_window_exhausted", 429)
                 reserved = Operation(
                     id=identity(),
                     tenant_id=tenant,

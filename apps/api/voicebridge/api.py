@@ -17,12 +17,14 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.cors import CORSMiddleware
 
+from .assistant import Assistant
 from .auth import Authentication
 from .connectors import Delivery, GoogleCalendar, LocalCalendar
 from .contracts import (
     AgentInput,
     AgentView,
     AppointmentView,
+    AssistantInput,
     BookingInput,
     CallIntentBinding,
     CallIntentInput,
@@ -67,9 +69,18 @@ def create_app(settings: Settings) -> FastAPI:
         else LocalCalendar(sessions, LOCAL_CALENDAR_KIND)
     )
     service = Service(settings, sessions, calendar)
+    if isinstance(calendar, GoogleCalendar):
+        calendar.time_zone = service.business.timezone
     worker = Worker(service, Delivery(settings, sessions))
     providers = Providers(service, worker)
     native_calls = NativeCalls(service, providers)
+    assistant = Assistant(
+        settings.assistant_file,
+        sessions,
+        settings.tenant_id,
+        settings.assistant_mode,
+        settings.anthropic_key.get_secret_value(),
+    )
     app = FastAPI(
         title=service.profiles.application_name,
         version=version(CORE_DISTRIBUTION),
@@ -78,6 +89,7 @@ def create_app(settings: Settings) -> FastAPI:
     )
     app.state.service, app.state.worker, app.state.providers = service, worker, providers
     app.state.native_calls = native_calls
+    app.state.assistant = assistant
     authentication = Authentication(settings, sessions)
     app.state.authentication = authentication
     authentication.install(app)
@@ -298,6 +310,22 @@ def create_app(settings: Settings) -> FastAPI:
     @app.put("/api/agent", response_model=AgentView)
     def agent(value: AgentInput, tenant: str = Depends(authorize)) -> dict[str, Any]:
         return service.save_agent(tenant, value)
+
+    @app.post("/api/assistant/public")
+    def assistant_public(value: AssistantInput, request: Request) -> dict[str, Any]:
+        # Public help: approved public articles only, no tenant data, no tools.
+        # The engine listens on loopback behind Caddy, which replaces any client-sent
+        # X-Forwarded-For; its rightmost entry is therefore the address Caddy saw.
+        forwarded = request.headers.get("x-forwarded-for", "").split(",")[-1].strip()
+        client = forwarded or (request.client.host if request.client else None)
+        return assistant.ask(value.question, "public", client=client)
+
+    @app.post("/api/assistant/console")
+    def assistant_console(
+        value: AssistantInput, tenant: str = Depends(authorize)
+    ) -> dict[str, Any]:
+        # authorize enforces session, CSRF and tenant; the status tool reads only this tenant.
+        return assistant.ask(value.question, "console", service.snapshot(tenant))
 
     @app.post("/api/evaluations")
     def evaluate(tenant: str = Depends(authorize)) -> dict[str, Any]:

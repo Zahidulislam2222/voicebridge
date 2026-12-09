@@ -89,3 +89,34 @@ def test_invalid_oauth_response_is_known_presend_failure(
     )
     with pytest.raises(RetryableFailure):
         instance.headers()
+
+
+def test_event_writes_carry_the_business_time_zone(
+    app: FastAPI, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    instance = calendar(app, monkeypatch)
+    instance.time_zone = app.state.service.business.timezone
+    monkeypatch.setattr(instance, "get", lambda key: None)
+    sent: list[dict] = []
+
+    def record(*args: object, **kwargs: object) -> httpx.Response:
+        sent.append(kwargs.get("json") or {})
+        return httpx.Response(200, json={"id": "test-event", "status": "confirmed"})
+
+    monkeypatch.setattr(httpx.Client, "request", record)
+    instance.put(
+        "test-event",
+        {
+            "status": "confirmed",
+            "revision": 1,
+            "service": "Appliance repair",
+            "start": "2026-10-27T10:00:00-04:00",
+            "end": "2026-10-27T11:00:00-04:00",
+        },
+    )
+    body = sent[-1]
+    if (
+        body["start"].get("timeZone") != instance.time_zone
+        or body["end"].get("timeZone") != instance.time_zone
+    ):
+        pytest.fail("calendar event must carry the business time zone")

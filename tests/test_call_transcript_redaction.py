@@ -20,9 +20,7 @@ def test_owner_redacts_ended_transcript_once_and_late_event_cannot_restore(
 ) -> None:
     instance = configured(app, issuer, tmp_path)
     tenant = instance.state.service.settings.tenant_id
-    registered = instance.state.providers.register(
-        tenant, provider, "test-redaction", "test-agent"
-    )
+    registered = instance.state.providers.register(tenant, provider, "test-redaction", "test-agent")
     call_id, capability = registered["call_id"], registered["capability"]
     terminal = "call_ended" if provider == "retell" else "end-of-call-report"
     first = envelope(provider, terminal, capability)
@@ -62,9 +60,7 @@ def test_owner_redacts_ended_transcript_once_and_late_event_cannot_restore(
             select(Record).where(Record.kind == "call_redaction", Record.key == call_id)
         )
         actions = list(
-            session.scalars(
-                select(Audit).where(Audit.action == "call.transcript.redacted")
-            )
+            session.scalars(select(Audit).where(Audit.action == "call.transcript.redacted"))
         )
         assert call is not None and call.transcript == []
         assert marker is not None and marker.tenant_id == tenant

@@ -1,0 +1,68 @@
+{
+  "revision": 1,
+  "confirmed": "2026-12-09",
+  "confirmedBy": "owner",
+  "note": "Objectives are targets, not measurements. 99.9% (workstream R) applies only after a second failure domain exists.",
+  "stages": [
+    {
+      "id": "A",
+      "name": "Demo and pilot",
+      "registeredUsers": 5,
+      "concurrentDashboardSessions": 3,
+      "concurrentCalls": 1,
+      "placement": "existing shared server, single failure domain",
+      "status": "deployed"
+    },
+    {
+      "id": "B",
+      "name": "Normal use",
+      "registeredUsers": 1000,
+      "concurrentDashboardSessions": 100,
+      "concurrentCalls": 10,
+      "placement": "existing shared server while measured headroom allows",
+      "status": "not measured"
+    }
+  ],
+  "indicators": [
+    {
+      "id": "dashboard_api_availability",
+      "description": "Authenticated dashboard/API requests answered without a server error within the latency threshold",
+      "measure": "request",
+      "targetPercent": 99.5,
+      "windowDays": 30,
+      "latencyThresholdMs": 1000,
+      "source": "gateway and API request logs; passive observer as a supplement"
+    },
+    {
+      "id": "booking_operation_success",
+      "description": "Eligible booking commands that end confirmed or correctly rejected, never a false confirmation",
+      "measure": "request",
+      "targetPercent": 99.5,
+      "windowDays": 30,
+      "latencyThresholdMs": 5000,
+      "source": "operations table outcomes"
+    },
+    {
+      "id": "followup_delivery_deadline",
+      "description": "Accepted follow-up jobs completed or explicitly dead-lettered within the deadline",
+      "measure": "request",
+      "targetPercent": 99.5,
+      "windowDays": 30,
+      "latencyThresholdMs": 900000,
+      "source": "jobs table attempts and completion times"
+    }
+  ],
+  "errorBudgetPolicy": "If an indicator's remaining 30-day budget falls below 25%, pause non-fix releases for that service until it recovers.",
+  "recovery": {
+    "rpoHours": 24,
+    "rtoHours": 4,
+    "backupFrequencyHours": 24
+  },
+  "timeoutBudgets": {
+    "voiceToolEndToEndSeconds": 8,
+    "voiceToolProviderAttempts": 1,
+    "dashboardRequestSeconds": 10,
+    "workerJobSeconds": 60,
+    "workerMaxAttempts": 5
+  }
+}

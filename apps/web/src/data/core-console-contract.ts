@@ -57,6 +57,12 @@ const textKeys = [
   'exportTranscript',
   'exportSaved',
   'exportScope',
+  'voiceCurrent',
+  'voiceChange',
+  'usageRecords',
+  'usageCallsByProvider',
+  'usageJobsByStatus',
+  'usageScope',
 ] as const;
 const fieldKeys = [
   'name',

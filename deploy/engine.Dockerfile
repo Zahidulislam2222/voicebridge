@@ -13,6 +13,7 @@ COPY alembic.ini ./
 COPY data/core ./data/core
 COPY config/provider-profiles.json ./config/provider-profiles.json
 COPY config/observation-profiles.json ./config/observation-profiles.json
+COPY config/assistant.json ./config/assistant.json
 RUN python -m pip install --no-deps --no-build-isolation .
 USER ${APP_UID}:${APP_GID}
 ENTRYPOINT ["python", "-m", "voicebridge.cli"]

@@ -11,6 +11,7 @@
 !config/
 !config/provider-profiles.json
 !config/observation-profiles.json
+!config/assistant.json
 !deploy/
 !deploy/engine.Dockerfile
 **/__pycache__/

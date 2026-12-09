@@ -1,0 +1,132 @@
+{
+  "revision": 1,
+  "owner": "Project owner",
+  "articles": [
+    {
+      "id": "what-is-voicebridge",
+      "title": "What VoiceBridge does",
+      "audience": "public",
+      "topic": "product",
+      "reviewed": "2026-12-10",
+      "keywords": ["voicebridge", "what", "product", "receptionist", "does", "about"],
+      "text": "VoiceBridge is an AI receptionist for service businesses. It answers calls, answers questions from approved business information, offers appointment times from the business calendar and books only after the caller confirms the details read back to them. Contacts, calls, appointments and follow-ups are kept together in one workspace."
+    },
+    {
+      "id": "booking-confirmation",
+      "title": "How bookings are confirmed",
+      "audience": "public",
+      "topic": "booking",
+      "reviewed": "2026-12-10",
+      "keywords": ["book", "booking", "appointment", "confirm", "confirmation", "schedule", "slot"],
+      "text": "The receptionist checks the business calendar for a free slot, reads the service, date, time and time zone back to the caller and books only after an explicit yes. A booking is stored once even if the request is repeated, and it is linked to the call and the contact."
+    },
+    {
+      "id": "human-handoff",
+      "title": "Reaching a person",
+      "audience": "public",
+      "topic": "handoff",
+      "reviewed": "2026-12-10",
+      "keywords": ["person", "human", "staff", "handoff", "talk", "someone", "contact", "reach"],
+      "text": "Each business sets a handoff destination for callers who need a person, and the team receives the conversation context. To reach the VoiceBridge team about this site or the product, use the contact address shown with this answer."
+    },
+    {
+      "id": "plans-and-pricing",
+      "title": "Plans and pricing",
+      "audience": "public",
+      "topic": "pricing",
+      "reviewed": "2026-12-10",
+      "keywords": ["price", "pricing", "plan", "plans", "cost", "essential", "growth", "scale"],
+      "text": "There are three plan shapes: Essential for a first location, Growth for connected workflows and a growing team, and Scale for more locations and complex operations. Prices are not published; each plan is tailored to call volume, integrations and setup, so the next step is a conversation through the contact address."
+    },
+    {
+      "id": "integrations",
+      "title": "Integrations",
+      "audience": "public",
+      "topic": "integrations",
+      "reviewed": "2026-12-10",
+      "keywords": ["integration", "integrations", "calendar", "google", "hubspot", "crm", "retell", "vapi", "elevenlabs", "n8n"],
+      "text": "VoiceBridge works with Retell and Vapi for calls, ElevenLabs for voice design, Google Calendar for availability and appointments, HubSpot for contacts and n8n for follow-up workflows. Each connection is configured separately and can be switched off without affecting the others."
+    },
+    {
+      "id": "privacy-basics",
+      "title": "Privacy and call recordings",
+      "audience": "public",
+      "topic": "privacy",
+      "reviewed": "2026-12-10",
+      "keywords": ["privacy", "data", "recording", "recorded", "transcript", "retention", "delete", "personal"],
+      "text": "The privacy page explains what is processed, why, which services are involved, how recordings and transcripts are handled, how long data is kept and the choices available. Callers are told they are speaking with an AI. Requests about personal data go to the contact address."
+    },
+    {
+      "id": "voice-design",
+      "title": "Choosing the receptionist's voice",
+      "audience": "public",
+      "topic": "voice",
+      "reviewed": "2026-12-10",
+      "keywords": ["voice", "voices", "accent", "greeting", "sound", "custom", "elevenlabs"],
+      "text": "Each business chooses its receptionist's voice, greeting and handoff wording. Voices are original designed voices, never a copy of a real person. The greeting always says the caller is speaking with an AI."
+    },
+    {
+      "id": "console-pages",
+      "title": "Console pages",
+      "audience": "console",
+      "topic": "navigation",
+      "reviewed": "2026-12-10",
+      "keywords": ["console", "page", "pages", "navigate", "where", "find", "menu", "overview"],
+      "text": "The console has Overview, Appointments, Contacts, Calls, Automations, Knowledge, Agent, Voices, Integrations, Evaluations, Usage and Audit pages. After you sign in, the workspace links open these live pages; without signing in, workspace changes stay in your browser."
+    },
+    {
+      "id": "job-states",
+      "title": "What automation job states mean",
+      "audience": "console",
+      "topic": "jobs",
+      "reviewed": "2026-12-10",
+      "keywords": ["job", "jobs", "automation", "automations", "status", "state", "failed", "dead", "unknown", "reconcile", "pending", "stuck"],
+      "text": "Pending and running jobs are in progress. Failed means a known failure before anything was sent; it retries on its own with backoff. Dead means retries stopped, for example after an authorization error; fix the cause, then use Retry. Reconcile and unknown mean the outcome could not be verified; a calendar job can be reconciled against a readback, while an unknown follow-up is never resent automatically because it may already have been delivered."
+    },
+    {
+      "id": "retry-and-reconcile",
+      "title": "Retrying or reconciling a job",
+      "audience": "console",
+      "topic": "jobs-actions",
+      "reviewed": "2026-12-10",
+      "keywords": ["retry", "replay", "reconcile", "fix", "recover", "resend", "button"],
+      "text": "On the Automations page, Retry appears only for dead or failed jobs and Reconcile only for calendar jobs that need a readback. Both are recorded on the Audit page. Before retrying a job that stopped on an authorization error, reconnect the integration first, or it will stop again."
+    },
+    {
+      "id": "calendar-authorization",
+      "title": "Calendar authorization errors",
+      "audience": "console",
+      "topic": "calendar-auth",
+      "reviewed": "2026-12-10",
+      "keywords": ["calendar", "google", "oauth", "authorization", "revoked", "scope", "token", "expired", "consent"],
+      "text": "A calendar job that stops with oauth_revoked_or_scope_missing or connector_authorization_denied needs the Google connection renewed by the owner. While the Google app is in testing mode, its refresh token expires after seven days. After the owner re-consents, retry the stopped jobs from the Automations page."
+    },
+    {
+      "id": "call-limits",
+      "title": "Test call limits",
+      "audience": "console",
+      "topic": "calls",
+      "reviewed": "2026-12-10",
+      "keywords": ["call", "calls", "test", "limit", "limits", "minutes", "duration", "budget", "browser"],
+      "text": "Owner test calls run in the browser, one at a time, with a maximum duration and a call budget per provider for each time window. The call panel shows these limits and whether provider credit was verified. A refused call reaches no provider."
+    },
+    {
+      "id": "knowledge-management",
+      "title": "Managing business knowledge",
+      "audience": "console",
+      "topic": "knowledge",
+      "reviewed": "2026-12-10",
+      "keywords": ["knowledge", "document", "documents", "upload", "pdf", "answer", "source", "faq"],
+      "text": "The Knowledge page holds the approved documents the receptionist answers from. Text and text-based PDFs can be added; each change creates a new searchable revision. Answers cite their sources, and questions without a supporting document are declined rather than guessed."
+    },
+    {
+      "id": "exports",
+      "title": "Exporting records",
+      "audience": "console",
+      "topic": "exports",
+      "reviewed": "2026-12-10",
+      "keywords": ["export", "download", "snapshot", "transcript", "backup", "records"],
+      "text": "A signed-in owner can download a workspace snapshot and call transcripts from the console toolbar. Exports contain only the signed-in business's records and are limited to the configured record count."
+    }
+  ]
+}

@@ -1,4 +1,6 @@
 import { useReducedMotion } from '../utils/motion-preference';
+import { HelpAssistant } from './help-assistant';
+import { askPublic, assistantAvailable, helpCopy } from '../services/assistant-client';
 import './public-site.css';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -13,7 +15,7 @@ import {
 import { content, initialState } from '../data';
 import { settings } from '../config/settings';
 import { site } from '../data/site';
-import type { PublicPage } from '../protocol';
+import type { LegalPage, PublicPage } from '../protocol';
 import { artworkSource } from '../config/artwork';
 import { Brand, Icon } from './ui';
 import { VoiceSculpture } from './voice-sculpture';
@@ -1189,6 +1191,34 @@ function SiteHeader({ page }: { page: PublicPage }) {
     </header>
   );
 }
+function LegalDocument({ page }: { page: LegalPage }) {
+  const doc = site.legal[page];
+  return (
+    <section className="site-legal" aria-labelledby={`legal-${page}-title`}>
+      <div className="site-container site-legal-body">
+        <p className="site-eyebrow">{doc.eyebrow}</p>
+        <h1 id={`legal-${page}-title`}>{doc.title}</h1>
+        <p className="site-legal-updated">
+          {site.legal.updatedLabel}: {site.legal.updated}
+        </p>
+        <p className="site-legal-intro">{doc.intro}</p>
+        {doc.sections.map((section) => (
+          <section key={section.heading}>
+            <h2>{section.heading}</h2>
+            {section.paragraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </section>
+        ))}
+        <p className="site-legal-contact">
+          {site.legal.contactLabel}:{' '}
+          <a href={`mailto:${site.legal.contactEmail}`}>{site.legal.contactEmail}</a>
+        </p>
+      </div>
+    </section>
+  );
+}
+
 function SiteFooter() {
   return (
     <footer className="site-footer">
@@ -1219,6 +1249,11 @@ function SiteFooter() {
       <div className="site-container footer-bottom">
         <span>{site.labels.copyright}</span>
         <span>{site.labels.footerNote}</span>
+        <nav className="footer-legal" aria-label={site.labels.legalNav}>
+          <a href="#/privacy">{site.labels.privacyPolicy}</a>
+          <a href="#/terms">{site.labels.termsOfUse}</a>
+          {assistantAvailable() && <a href="#/help">{site.labels.help}</a>}
+        </nav>
         <a href="#/welcome">
           {site.labels.home}
           <Icon name="arrow" size={14} />
@@ -1241,7 +1276,7 @@ export function Showcase({
   });
   const reduced = useReducedMotion();
   useEffect(() => {
-    document.title = `${content.brand} · ${page === 'welcome' ? site.labels.home : (site.nav.find((item) => item.id === page)?.label ?? (page === 'contact' ? site.labels.contact : site.labels.getStarted))}`;
+    document.title = `${content.brand} · ${page === 'welcome' ? site.labels.home : (site.nav.find((item) => item.id === page)?.label ?? (page === 'contact' ? site.labels.contact : page === 'privacy' ? site.legal.privacy.title : page === 'terms' ? site.legal.terms.title : page === 'help' ? site.labels.help : site.labels.getStarted))}`;
   }, [page]);
   let body: ReactNode;
   switch (page) {
@@ -1283,6 +1318,23 @@ export function Showcase({
       break;
     case 'get-started':
       body = <Intake onboarding />;
+      break;
+    case 'privacy':
+    case 'terms':
+      body = <LegalDocument page={page} />;
+      break;
+    case 'help':
+      body = (
+        <section className="site-legal site-container">
+          <h1>{helpCopy.title}</h1>
+          <p>{helpCopy.intro}</p>
+          {assistantAvailable() ? (
+            <HelpAssistant ask={askPublic} />
+          ) : (
+            <p role="status">{helpCopy.unavailable}</p>
+          )}
+        </section>
+      );
       break;
     default:
       body = (

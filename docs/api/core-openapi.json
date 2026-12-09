@@ -824,6 +824,98 @@
         }
       }
     },
+    "/api/assistant/public": {
+      "post": {
+        "summary": "Assistant Public",
+        "operationId": "assistant_public_api_assistant_public_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistantInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Assistant Public Api Assistant Public Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistant/console": {
+      "post": {
+        "summary": "Assistant Console",
+        "operationId": "assistant_console_api_assistant_console_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistantInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Assistant Console Api Assistant Console Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/evaluations": {
       "post": {
         "summary": "Evaluate",
@@ -1581,6 +1673,22 @@
         ],
         "title": "AppointmentView"
       },
+      "AssistantInput": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "AssistantInput"
+      },
       "AuditView": {
         "properties": {
           "id": {
@@ -2146,13 +2254,23 @@
           "max_concurrent": {
             "type": "integer",
             "title": "Max Concurrent"
+          },
+          "window_max_calls": {
+            "type": "integer",
+            "title": "Window Max Calls"
+          },
+          "window_hours": {
+            "type": "integer",
+            "title": "Window Hours"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "max_seconds",
-          "max_concurrent"
+          "max_concurrent",
+          "window_max_calls",
+          "window_hours"
         ],
         "title": "NativeLimitsView"
       },

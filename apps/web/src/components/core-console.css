@@ -78,7 +78,8 @@
   .core-metrics {
     grid-template-columns: repeat(2, 1fr);
   }
-  .core-header {
+  .core-header,
+  .core-toolbar {
     flex-wrap: wrap;
   }
 }
