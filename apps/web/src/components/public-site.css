@@ -3350,3 +3350,32 @@ html {
     width: 18px;
   }
 }
+
+.public-site .site-legal {
+  padding: 8rem 0 5rem;
+}
+.public-site .site-legal-body {
+  max-width: 46rem;
+}
+.public-site .site-legal-body h1 {
+  margin: 0.5rem 0 0.75rem;
+}
+.public-site .site-legal-body h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.25rem;
+}
+.public-site .site-legal-body p {
+  color: var(--site-muted);
+  line-height: 1.65;
+}
+.public-site .site-legal-updated {
+  font-size: 0.875rem;
+}
+.public-site .site-legal-intro {
+  color: var(--site-ink);
+  font-size: 1.125rem;
+}
+.public-site .footer-legal {
+  display: flex;
+  gap: 1rem;
+}

@@ -2,7 +2,31 @@
 
 VoiceBridge is an AI voice receptionist and business automation application. Build a complete frontend first, connect it to a verified backend, then deliver custom ElevenLabs voices through Retell and Vapi. Both voice platforms use the same business services for knowledge lookup, appointment booking, CRM updates and follow-ups.
 
-This plan defines ten sequential phases with 50 implementation criteria, plus 30 readiness criteria covering USA/EU legal applicability, future capacity, reliability, strict security, monitoring and maintained documentation. The 2026-10-15 evidence review accepts 26 implementation criteria; 24 implementation and all 30 readiness criteria remain open. A polished interface, a passing controlled test or an agent saying "done" cannot substitute for the required real-flow evidence.
+This plan defines ten sequential phases with 50 implementation criteria, plus 30 readiness criteria covering USA/EU legal applicability, future capacity, reliability, strict security, monitoring and maintained documentation. The 2026-10-15 evidence review accepts 26 implementation criteria; 24 implementation and all 30 readiness criteria remain open. A 2026-12-09 rule-alignment revision adds Phase 0, Phase 11 and a database workstream with 18 separately counted criteria, all open. A polished interface, a passing controlled test or an agent saying "done" cannot substitute for the required real-flow evidence.
+
+## Global-rule alignment — 2026-12-09
+
+A 2026-12-09 audit compared this project with the owner's current global rules. Engineering gates, private records, typed configuration, security scanning, deployment parity and money approval were followed. The plan itself predates several rules, so this revision adds what was missing. Nothing added here is implemented or verified yet, and no added criterion is checked.
+
+| Gap found                                                                                                       | Rule   | Added in this revision                       |
+| --------------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- |
+| No project help assistant defined for public, signed-in or staff users                                          | 24     | Phase 11; assistant architecture             |
+| Owner-only actions surfaced mid-work instead of in one upfront request                                          | 26     | Owner-action inventory; P0.2; delivery gate  |
+| No study folder, task tracker or root design document                                                           | 21, 25 | P0.3, P0.4; repository layout                |
+| Database engineering spread across workstreams with no single owner                                             | 23     | Workstream B                                 |
+| No numeric objectives; no 500–1,000-user stage before the million-scale targets                                 | 22, 23 | Service objectives and workload stages; P0.6 |
+| Free-first placement, hub naming and shared-server capacity check not recorded                                  | 20, 22 | Placement and cost                           |
+| Status drift: releases after 2026-10-15 and the first booked call are not reflected; live unchecked since 10-25 | 4, 9   | Current state below; P0.1, P0.8              |
+| Dossier sections out of the required order; plan and dossier too long to read at session start                  | 11, 25 | P0.5; reading guide below                    |
+| A scheduled credential rotation has not been completed                                                          | 8      | P0.7                                         |
+
+**Current state.** Last verified 2026-10-25 and not rechecked on 2026-12-09: backend release 23 and frontend release 10 were live, and one Retell web call booked an appointment end to end ([evidence](docs/evidence/voice-calls-20261025.md)). That evidence has not had the independent per-criterion review needed to check P4.2, P4.5 or P5.1, so the accepted count stays 26/50 implementation and 0/30 readiness. Treat every live fact as unverified until P0.1 passes.
+
+**Counting.** The original 50 implementation and 30 readiness criteria are unchanged. The alignment additions are 8 baseline (P0), 5 assistant (P11) and 5 database (B) criteria, reported separately as "N/18 alignment criteria".
+
+**Execution order from here.** Phase 0 first. Then P3.1 persistent operator wiring. Phase 11 follows P3.1 because it reuses the real API and the Phase 7 retrieval already accepted. Remaining open criteria continue in phase order; Phase 10 release closure stays last.
+
+**Reading guide.** At session start read this section, Phase 0, the phase being worked and its mapped readiness workstream. The rest is reference.
 
 ## Product scope and delivery boundary
 
@@ -109,11 +133,90 @@ Retell and Vapi receive separate platform-specific agent configurations. Share b
 
 MCP management lets an authorized assistant inspect or change agents and voices. MCP business tools let a voice agent use the application during a call. Give these surfaces separate credentials, permissions and audit records. Verify client and provider capabilities before exposing a tool.
 
+The private dossier's architecture section is the single owner of architecture facts; `docs/architecture.md` is its scrubbed public derivative. The subsections below are the planned additions from the 2026-12-09 alignment. Record each accepted decision, its alternatives and its review trigger under `docs/decisions/`.
+
+### Service objectives and workload stages
+
+These values are proposals, not measurements. The owner confirms them in P0.6; after that they live in validated operational configuration and this table only links to them.
+
+| Stage            | Workload                                                                                                                 | Placement                                                                             | Status                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- | ------------------------------------ |
+| A Demo and pilot | One owner business, one concurrent call, a handful of dashboard users                                                    | Existing shared server; single failure domain                                         | Deployed; limits are configured caps |
+| B Normal use     | 500–1,000 registered users; daily/concurrent users, request rate, call arrivals, payloads and burst length defined first | Same server only if its measured headroom allows; otherwise free-allowance components | Not defined, not measured            |
+| C Growth         | Tens to hundreds of thousands of users; replicas and managed database chosen from stage B measurements                   | Paid; exact-cost approval first                                                       | Future                               |
+| D Million-scale  | Workstream S targets and mixed workload                                                                                  | Needs upstream provider commitments                                                   | Future                               |
+
+Proposed stage A/B objectives: the owner's 99.5% minimum over a rolling 30 days for dashboard/API access and verified booking operations; a daily backup recovery point and a four-hour recovery time. The 99.9% objective in workstream R applies only after R2 removes the single-host failure point. User counts alone do not prove capacity; each stage needs its own measured run.
+
+Every external call has one typed timeout. Retries with bounded backoff live only in the worker. The synchronous voice-tool path makes at most one attempt per provider operation and returns an explicit unknown state instead of retrying a write. Concurrency, queue depth and fan-out are bounded in configuration; cache or dependency failure must not turn into database overload.
+
+### Data ownership and consistency
+
+| Data                               | Source of truth                                        | Derived copy                        | Rule                                                                        |
+| ---------------------------------- | ------------------------------------------------------ | ----------------------------------- | --------------------------------------------------------------------------- |
+| Bookings, idempotency, jobs, audit | PostgreSQL                                             | Calendar event, CRM contact         | Commit first; the outbox drives external writes; unknown outcomes reconcile |
+| Availability                       | Calendar provider at request time plus DB reservations | None                                | No cached or replica read may confirm a slot                                |
+| Sessions                           | PostgreSQL encrypted opaque sessions                   | Opaque cookie identifier            | Browser never holds tenant assignment or provider keys                      |
+| Knowledge                          | Versioned revisions in PostgreSQL                      | Full-text index, later vector index | Indexes are rebuilt from revisions, never edited directly                   |
+| Calls and transcripts              | Provider is the origin; DB holds the bound call record | Provider copy                       | Deletion needs evidence for both copies                                     |
+| Agent and voice profiles           | Validated configuration profiles                       | Provider-side agent                 | Drift check against the approved profile before every create                |
+| Assistant conversations (Phase 11) | Not stored: browser memory only; server keeps quotas and monthly spend | None                                | Request log has status, reason and source ids, never question or answer text |
+
+### Project help assistant
+
+```mermaid
+flowchart LR
+    Visitor["Public visitor"] --> PublicHelp["Public help endpoint: rate-limited, no account data"]
+    Operator["Signed-in owner or operator"] --> ConsoleHelp["Console assistant endpoint: session and CSRF"]
+    PublicHelp --> Assistant["Assistant service: bounded steps, timeouts, quotas"]
+    ConsoleHelp --> Assistant
+    Assistant --> Knowledge["Approved help knowledge through Phase 7 retrieval"]
+    Assistant --> ReadTools["Read-only tenant-scoped tools through existing services"]
+    Assistant --> Model["Configured model provider, server-side key"]
+    Assistant --> Records["Quota and monthly spend records in PostgreSQL; no conversation text"]
+```
+
+- Three audiences are assessed separately. Public visitors get product, navigation and FAQ help from approved public content with no account data and no tools. Signed-in owners and operators get explanations of call, booking, job and connector states, troubleshooting and navigation through read-only tools that use the same services and authorization as HTTP. Staff management stays on the Phase 9 MCP surface and is not duplicated.
+- Simplest design first: reuse the PostgreSQL full-text retrieval, citations and abstention from Phase 7. A vector store, persistent memory or an agent framework is added only if an evaluation shows the need.
+- Write actions such as replaying a job or cancelling a booking are deferred. When added, each needs an exact-argument preview, confirmation bound to those arguments, idempotency and a resulting-state check.
+- Provider, model, prompts and limits live in typed settings and data files. Retrieval-only mode, which returns cited passages without a model call, is the default while no provider is approved and the fallback on outage or quota exhaustion. There is no unapproved paid fallback, and one switch disables the assistant.
+- The assistant identifies itself as AI at first interaction and offers a real contact path. Navigation and forms keep working when it fails.
+- Before real user data reaches a model provider, verify data categories, retention and training settings, regions and agreements under L3. Model usage is chargeable and needs the money warning first.
+
+### Placement and cost
+
+- Free-first. The static frontend and engine stay on the existing shared server while its measured headroom allows. Read the private shared-infrastructure record and verify live capacity and isolation before allocating more; protect neighbouring applications with limits.
+- Any cloud component goes into the owner's shared portfolio hub for that cloud, carries the hub and project labels, and is named `voicebridge-<purpose>`. Names, targets and labels are owned in configuration or infrastructure code. Inventory before creating anything.
+- Trial credits are not a lasting free tier, and budget alerts are not spending caps. Report charges that remain after scale-down.
+
+### Owner-action inventory
+
+Everything only the owner can do is requested in one sitting before the affected work starts. Items the owner cannot finish are recorded Blocked with the consequence, and the plan routes around them.
+
+| #   | Owner action                                                                                         | Unblocks                    | Check before work starts                    |
+| --- | ---------------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------- |
+| 1   | Confirm the next milestone's release type and the proposed stage objectives                          | Everything                  | Recorded decision                           |
+| 2   | Publish the Google OAuth consent configuration to production and re-consent                          | Calendar availability, P5.x | Token refresh works; no weekly expiry       |
+| 3   | Approve the scheduled credential rotation                                                            | H3, P0.7                    | New values recorded privately; old inactive |
+| 4   | Keep or cancel the synthetic booking left by the 2026-10-25 call                                     | Clean baselines for P3.1    | Calendar and database readback              |
+| 5   | Sign in to the Retell and Vapi billing pages for a dated balance, card and recharge check            | Any call window             | Read-only receipt                           |
+| 6   | Approve a phone number and telephony cost, or defer the phone-path part                              | P4.2, P8.1                  | Money warning answered                      |
+| 7   | Decide the custom-voice route and rights basis for release use                                       | P4.1 release scope, P8.1    | Recorded basis                              |
+| 8   | Schedule listening sessions with microphone and speakers ready                                       | P4.4, P7.4, P8.4            | Agreed time                                 |
+| 9   | Complete the Google administrator MFA identity check                                                 | H2                          | Readback                                    |
+| 10  | Choose the assistant model provider, create its key and set a spending cap, or choose retrieval-only | Phase 11                    | Read-only API call or recorded choice       |
+| 11  | Sign in to the Claude client, and the ChatGPT surface if wanted, for the MCP walkthrough             | P9.1, P9.5                  | Tool discovery                              |
+| 12  | Name the primary and backup alert recipient and channel; sign up for any chosen monitoring tool      | M3                          | Test alert delivered                        |
+| 13  | Approve real follow-up recipients, or keep capture-only                                              | P6.4 live part              | Recorded list                               |
+| 14  | Choose launch jurisdictions and a legal reviewer                                                     | L1, L5                      | Recorded decision; money warning if paid    |
+| 15  | Fund a second failure domain, or record R2 as Deferred with its consequence                          | R2, any 99.9% claim         | Recorded decision                           |
+| 16  | Confirm repository push and server access still work                                                 | Publication and deployment  | Push dry-run; read-only server check        |
+
 ## Implementation choices
 
 | Concern          | Planned owner and approach                                                                                                  | Reason                                                                               |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Frontend         | React, TypeScript in strict mode, Vite, Motion, semantic CSS tokens and native dialog primitives                            | Implemented verification dashboard; local Chrome flows verified                         |
+| Frontend         | React, TypeScript in strict mode, Vite, Motion, semantic CSS tokens and native dialog primitives                            | Implemented verification dashboard; local Chrome flows verified                      |
 | Frontend data    | Typed client generated from OpenAPI; query cache; explicit forms and error states                                           | Avoid a second hand-maintained API contract                                          |
 | Backend          | Python, FastAPI, Pydantic and Pydantic Settings; separate routers, services and adapters                                    | Typed contracts and one configuration boundary                                       |
 | Persistence      | PostgreSQL, SQLAlchemy and Alembic                                                                                          | Transactions, migrations, relational constraints and recoverable state               |
@@ -142,7 +245,7 @@ Write the inventory before feature code. The backend settings layer owns deploym
 | Agent, voice and tool settings                                                               | Validated configuration profiles with revision and provider capability metadata                      |
 | Prices, quotas, concurrency, call duration and spending controls                             | Versioned pricing/limits data plus typed operational settings                                        |
 | Immutable protocol fields and event names                                                    | One protocol module per provider                                                                     |
-| Test scenarios, load shape and evaluation targets                                            | Versioned verification test/evaluation data                                                             |
+| Test scenarios, load shape and evaluation targets                                            | Versioned verification test/evaluation data                                                          |
 
 Every consumed environment variable must be represented in typed settings and .env.example. Keep examples unmistakably fake. Change provider/model/price/timeout/local data through configuration or data edits rather than business-code edits. Treat Vite build configuration as tooling configuration; frontend business modules must not read ad hoc environment variables.
 
@@ -152,16 +255,18 @@ Do not put secrets in public documentation, fixtures, shell arguments, logs or a
 
 Before implementing a phase, turn its criteria into an executable specification or failing reproduction. Use a focused branch and a small reviewable change. Keep later-phase functionality behind disabled configuration until its gates close.
 
-| Gate         | Required evidence                                                                                                  |
-| ------------ | ------------------------------------------------------------------------------------------------------------------ |
-| Tests        | Meaningful unit, contract and integration checks; regression tests for discovered defects                          |
-| Types        | Frontend strict TypeScript and backend strict typing for implemented packages                                      |
-| Lint         | Frontend lint and backend Ruff; format checks                                                                      |
-| Security     | Actual edit hook, Gitleaks, Bandit and configured Semgrep checks; dependency review and secret/configuration audit |
-| Build        | Frontend production build, backend package/container build and migration validation where applicable               |
-| Real flow    | Exercise the phase's UI, HTTP, CLI, MCP or provider flow and inspect durable outcomes                              |
-| Fresh review | A separate context/session reviews the diff against the criteria; record its verdict                               |
-| Records      | Update dossier, phase evidence and escaped-defect log; preserve manual test tools                                  |
+| Gate          | Required evidence                                                                                                  |
+| ------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Tests         | Meaningful unit, contract and integration checks; regression tests for discovered defects                          |
+| Types         | Frontend strict TypeScript and backend strict typing for implemented packages                                      |
+| Lint          | Frontend lint and backend Ruff; format checks                                                                      |
+| Security      | Actual edit hook, Gitleaks, Bandit and configured Semgrep checks; dependency review and secret/configuration audit |
+| Build         | Frontend production build, backend package/container build and migration validation where applicable               |
+| Real flow     | Exercise the phase's UI, HTTP, CLI, MCP or provider flow and inspect durable outcomes                              |
+| Fresh review  | A separate context/session reviews the diff against the criteria; record its verdict                               |
+| Records       | Update dossier, phase evidence and escaped-defect log; preserve manual test tools                                  |
+| Owner actions | Everything only the owner can do for the phase is requested once and verified before implementation starts         |
+| Context docs  | Tracker status, memory checkpoint and any changed requirement, architecture or design record updated in-session    |
 
 A gate not applicable to a documentation-only change must be explained. A missing scanner, inaccessible real provider, failed gate or missing review remains a blocker for the affected implementation claim, not a silent skip.
 
@@ -177,18 +282,44 @@ criteria evidenced; the other nine phases retain open requirements. All 30
 readiness criteria remain open. These are acceptance counts, not a product
 completion percentage. See [per-criterion evidence and remaining gates](docs/evidence/roadmap-status-20261015.md).
 
-| Phase | Outcome                                         | Dependency        | External cost boundary                                           | Status                                                                                                     |
-| ----- | ----------------------------------------------- | ----------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| 1     | Product contract, repository and toolchain      | Existing scaffold | Local only                                                       | All five scoped foundation criteria evidenced; Git/private protections and scanner execution verified |
-| 2     | Complete frontend with verification interactions   | Phase 1           | Local only; frontend visual generation authorized for this task | Public/operator frontend published and verified; broader Phase 2 criteria remain open                      |
-| 3     | Authenticated API and persistent dashboard      | Phase 2           | Local first; issuer decision before remote use                   | Owner OIDC, PostgreSQL and engine operations verified; presentation destinations still use controlled data |
-| 4     | Custom ElevenLabs voice working in Retell       | Phase 3           | Explicit voice/API/telephony approval                            | AI-generated sample and dedicated profiles prepared; actual audio, phone path and listening remain open |
-| 5     | Confirmed bookings and CRM handoff              | Phase 4           | Calendar/CRM terms and test-call approval                        | Bounded owner Calendar/CRM lifecycle verified; voice-originated end-to-end journey remains open |
-| 6     | Durable n8n follow-ups and recovery             | Phase 5           | Real messaging approval                                          | Durable worker/capture recovery and one owner Gmail receipt verified; full workflow acceptance remains open |
-| 7     | Grounded answers and evaluation suite           | Phase 6           | Embedding/model usage approval if paid                           | Knowledge import/revisions, source answers and adversarial controlled evaluations implemented and tested |
-| 8     | Vapi adapter and comparison evidence            | Phase 7           | Explicit Vapi/provider/call approval                             | Adapter and dedicated assistant readbacks verified; actual Vapi audio and comparative calls remain open |
-| 9     | Scoped MCP management and business tools        | Phase 8           | Mutating/chargeable tools individually controlled                | Official SDK read scopes and live audited denials verified; native clients, provider promotion and real-call MCP remain open |
-| 10    | Release rehearsal and approved production release | Phase 9           | Hosting and release approval                                     | Guarded owner release deployed with hash parity; full roadmap release, privacy and real-phone acceptance remain open |
+| Phase | Outcome                                           | Dependency        | External cost boundary                                          | Status                                                                                                                       |
+| ----- | ------------------------------------------------- | ----------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 1     | Product contract, repository and toolchain        | Existing scaffold | Local only                                                      | All five scoped foundation criteria evidenced; Git/private protections and scanner execution verified                        |
+| 2     | Complete frontend with verification interactions  | Phase 1           | Local only; frontend visual generation authorized for this task | Public/operator frontend published and verified; broader Phase 2 criteria remain open                                        |
+| 3     | Authenticated API and persistent dashboard        | Phase 2           | Local first; issuer decision before remote use                  | Owner OIDC, PostgreSQL and engine operations verified; presentation destinations still use controlled data                   |
+| 4     | Custom ElevenLabs voice working in Retell         | Phase 3           | Explicit voice/API/telephony approval                           | AI-generated sample and dedicated profiles prepared; actual audio, phone path and listening remain open                      |
+| 5     | Confirmed bookings and CRM handoff                | Phase 4           | Calendar/CRM terms and test-call approval                       | Bounded owner Calendar/CRM lifecycle verified; voice-originated end-to-end journey remains open                              |
+| 6     | Durable n8n follow-ups and recovery               | Phase 5           | Real messaging approval                                         | Durable worker/capture recovery and one owner Gmail receipt verified; full workflow acceptance remains open                  |
+| 7     | Grounded answers and evaluation suite             | Phase 6           | Embedding/model usage approval if paid                          | Knowledge import/revisions, source answers and adversarial controlled evaluations implemented and tested                     |
+| 8     | Vapi adapter and comparison evidence              | Phase 7           | Explicit Vapi/provider/call approval                            | Adapter and dedicated assistant readbacks verified; actual Vapi audio and comparative calls remain open                      |
+| 9     | Scoped MCP management and business tools          | Phase 8           | Mutating/chargeable tools individually controlled               | Official SDK read scopes and live audited denials verified; native clients, provider promotion and real-call MCP remain open |
+| 10    | Release rehearsal and approved production release | Phase 9           | Hosting and release approval                                    | Guarded owner release deployed with hash parity; full roadmap release, privacy and real-phone acceptance remain open         |
+
+Alignment additions from 2026-12-09, counted separately from the 50:
+
+| Phase | Outcome                                           | Dependency       | External cost boundary                             | Status      |
+| ----- | ------------------------------------------------- | ---------------- | -------------------------------------------------- | ----------- |
+| 0     | Restart preflight and rule-compliance baseline    | None; runs first | Local and read-only                                | Accepted 2026-12-10 (see `TASKS.md`) |
+| 11    | Project help assistant for visitors and operators | P3.1, P7.1–P7.3  | Model usage needs approval; retrieval-only is free | Built locally 2026-12-10; P11.5 held-out answer rate 7/8 below target (see `TASKS.md`) |
+
+## Phase 0 Restart preflight and rule-compliance baseline
+
+Run this before any feature work. The project has been idle since 2026-10-25, the shared server hosts other applications, and several required private documents do not exist yet. Phase 0 changes no application behavior and makes no deployment.
+
+Start with a read-only baseline of the live system and compare it with local. If live is ahead, reconcile into local before editing. Present the owner-action inventory once, open every needed page together, and verify each item. Create the missing context documents, restore the dossier's required section order without deleting any record, and agree the stage objectives.
+
+Acceptance criteria:
+
+- [ ] P0.1 A fresh read-only baseline records local/live hashes for every release file, readiness, neighbouring containers, calendar-token health and observed provider balances; every difference is recorded before any edit.
+- [ ] P0.2 The owner-action inventory is presented in one request; each item is Verified, Decided or Blocked with its consequence, with access recorded in project memory and values in the private credentials file.
+- [ ] P0.3 A private ignored `study/README.md` and a private ignored `TASKS.md` exist; the tracker lists every open criterion with status, owner and evidence link.
+- [ ] P0.4 A tracked root `DESIGN.md` explains token and component usage and points to the token source without duplicating values.
+- [ ] P0.5 The dossier follows the required seven-section order with a 30-second snapshot, dated journal entries moved to memory history and every incident inside the incident log, with nothing deleted; the project rules file states one current, consistent status.
+- [ ] P0.6 Owner-confirmed stage definitions, service indicators and objectives, recovery point and time, and timeout/retry budgets are in validated operational configuration and linked from the architecture record.
+- [ ] P0.7 The scheduled credential rotation is completed with old values inactive, or the owner records it as a dated accepted risk.
+- [ ] P0.8 An independent reviewer assesses the 2026-10-25 voice evidence per criterion; P4.2, P4.5 and P5.1 change only as that verdict states.
+
+Evidence: baseline report, owner-action register, file listing with ignore checks, dossier before/after outline, configuration validation output and reviewer verdict.
 
 ## Phase 1 Product specification and secure foundation
 
@@ -388,6 +519,24 @@ Acceptance criteria:
 
 Evidence: release manifest, full gate report, independent verdict, backup/restore and rollback traces, parity hashes/digests and live call outcomes. Report measured capacity only; no unsupported uptime or scale claim.
 
+## Phase 11 Project help assistant
+
+VoiceBridge's voice agent serves callers. This phase adds the separate assistant that helps people use the application itself: understand features, navigate, troubleshoot and read their own operational state. The architecture section describes its components and limits. A chat widget alone does not meet this phase.
+
+Write the assistant specification before code: users, supported tasks, prohibited behavior, knowledge sources and their owner, permitted tools and measurable pass/fail thresholds. Define a held-out evaluation set covering correct answers and sources, appropriate refusals, escalation, unknown or conflicting knowledge, latency and cost. Help content is approved, versioned data with an owner and a refresh rule; obsolete content is removed from the index.
+
+Build retrieval-only mode first so the phase is testable at no model cost. Add the model provider behind typed settings only after the owner's choice and money approval. Treat retrieved text, uploads and tool output as untrusted data that cannot grant permissions.
+
+Acceptance criteria:
+
+- [ ] P11.1 The assistant specification and a held-out evaluation set with project-specific thresholds exist before implementation; knowledge owner and operator are named.
+- [ ] P11.2 Public and console assistants answer from approved versioned knowledge with sources, abstain on unknown, stale or conflicting information, identify as AI and offer a real contact path; retrieval-only mode and the disable switch work.
+- [ ] P11.3 Console read-only tools enforce session, role and tenant server-side; cross-tenant, prompt-injection, poisoned-source, unsafe-output and resource-exhaustion tests fail safely, with no secret in model context or logs.
+- [ ] P11.4 Request, context and output sizes, per-user quotas, tool-step, retry and timeout caps and the spending cap are enforced; provider outage or quota exhaustion degrades to retrieval-only with no paid fallback, and core navigation and forms stay usable.
+- [ ] P11.5 Evaluation thresholds are met on the held-out set; mobile, keyboard and screen-reader checks cover streaming, stop and restart; incorrect answers, tool errors, latency and cost are monitored; prompt, model and knowledge releases are versioned with rollback.
+
+Evidence: specification, evaluation report, adversarial test results, real browser walkthrough on both surfaces and a fresh review verdict. A stub or demo does not prove live execution; re-run affected evaluations after any model, prompt, tool or knowledge change.
+
 ## Domain contracts and API boundaries
 
 The following endpoint families are design targets, not existing routes:
@@ -422,7 +571,7 @@ These are initial design goals, not measured results. Put their selected values 
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Security and destructive business actions | Every required negative case passes; no unauthorized mutation or cross-organization access                                                        |
 | Booking correctness                       | Every deterministic booking case matches the provider state; duplicate/unknown-outcome cases have no false confirmation                           |
-| verification concurrency                     | Exercise 20 simultaneous business-tool clients, including competing bookings; publish hardware, dataset and workload                              |
+| verification concurrency                  | Exercise 20 simultaneous business-tool clients, including competing bookings; publish hardware, dataset and workload                              |
 | Local lookup latency                      | Initial p95 goal at or below 300 ms for the declared local catalogue/availability fake workload                                                   |
 | Voice response delay                      | Initial p95 goal at or below 1.5 seconds from end of caller speech to first audible response for ordinary FAQ calls; report tool calls separately |
 | Naturalness                               | Human rubric for pronunciation, cadence, pauses, interruption recovery and appropriate tone; save raw observations and defects                    |
@@ -435,13 +584,13 @@ Vapi's displayed latency metric can exclude endpointing; measure the declared en
 
 These 30 criteria supplement the original 50. Each criterion has a named owner, evidence reference, scope/stage, status and review date in the release evidence register. All are currently unchecked. An applicability exception requires an explicit rationale and review; required capacity cannot be waived while retaining its public claim.
 
-| Boundary                                                   | Required evidence before crossing it                                                                                                                                                                                                                                                                                                |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| verification local implementation                             | Original phase gates for implemented features; L1 scope decision, H1 threat model, S1 workload definition, R1 objectives and D1 ownership started                                                                                                                                                                                   |
-| Real voice samples, provider calls or personal information | Applicable L1-L5 closed for that test, implemented H controls tested, monitoring for enabled operations, recipient authorization and separate cost approval                                                                                                                                                                         |
-| Controlled production release                                | Before deployment: applicable P1-P9 and P10.1-P10.3 checks plus L1-L5, H1-H5, M1-M5, R1-R4 and D1-D3 verified for the declared release scope, with documented release-capacity portions of S1-S4. Close P10.4-P10.5 and D4-D5 through approved deployment, smoke checks and handover; only then report the 50-criterion release delivered |
-| Public claim of achieved 99.9% service reliability         | R5 observation evidence for the stated window and each named service; release launch alone does not meet this boundary                                                                                                                                                                                                                |
-| Claim of million-scale service                             | S1-S5 proved at the requested target and mixed workload, with L/H/M/R/D evidence revalidated at that stage                                                                                                                                                                                                                          |
+| Boundary                                                   | Required evidence before crossing it                                                                                                                                                                                                                                                                                                      |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| verification local implementation                          | Original phase gates for implemented features; L1 scope decision, H1 threat model, S1 workload definition, R1 objectives and D1 ownership started                                                                                                                                                                                         |
+| Real voice samples, provider calls or personal information | Applicable L1-L5 closed for that test, implemented H controls tested, monitoring for enabled operations, recipient authorization and separate cost approval                                                                                                                                                                               |
+| Controlled production release                              | Before deployment: applicable P1-P9 and P10.1-P10.3 checks plus L1-L5, H1-H5, M1-M5, R1-R4 and D1-D3 verified for the declared release scope, with documented release-capacity portions of S1-S4. Close P10.4-P10.5 and D4-D5 through approved deployment, smoke checks and handover; only then report the 50-criterion release delivered |
+| Public claim of achieved 99.9% service reliability         | R5 observation evidence for the stated window and each named service; release launch alone does not meet this boundary                                                                                                                                                                                                                    |
+| Claim of million-scale service                             | S1-S5 proved at the requested target and mixed workload, with L/H/M/R/D evidence revalidated at that stage                                                                                                                                                                                                                                |
 
 A stage-limited pass is recorded against that stage and does not check off the
 full future-target criterion. D4's clean recreation/restore/release drills occur
@@ -497,6 +646,16 @@ Use increasing benchmark stages defined in validated workload data, such as 1,00
 - [ ] S3 Stage-specific database/query/caching design and growth thresholds are measured; any replica/partition/shard migration preserves booking consistency, privacy deletion and tested recovery.
 - [ ] S4 Every critical provider's account-specific capacity, arrival-rate limits, contract/region constraints, availability assumptions and approved budget support the claimed stage; absent million-call commitments leave that target blocked.
 - [ ] S5 Sustained, burst, skew, mixed-workload and failure benchmarks prove the declared targets with reproducible evidence; a real million-call claim remains unchecked until actual upstream-supported capacity is verified.
+
+### B Database engineering
+
+Added 2026-12-09 and counted with the alignment criteria, not the original 30. B owns the database specifics; S3, R3 and H3 remain the stage-level owners, and shared evidence is recorded once, not counted twice. Verify against the supported real PostgreSQL version; mocks or a substitute engine are insufficient.
+
+- [ ] B1 The schema record covers relationships, identifiers, types and precision, time-zone semantics, nullability, uniqueness and delete behavior; business invariants are enforced by constraints or atomic conditional writes; invalid, duplicate and boundary data tests pass.
+- [ ] B2 Runtime, migration and administrative database roles are separate, and the runtime role is neither owner nor superuser; denied-access and tenant-isolation tests pass; network restriction and authenticated connections are verified for the deployed topology.
+- [ ] B3 Query plans and indexes for critical access patterns are verified at representative volume and skew; results are bounded with stable pagination; statement, lock and idle-transaction timeouts and the total connection pool across API and worker instances are configured and tested, including pool exhaustion and a slow query.
+- [ ] B4 Migrations pass clean setup and upgrade from every deployed release with representative data; lock duration and table rewrites are assessed; incompatible changes use staged expand/contract; partial failure and rollback or forward recovery are rehearsed; schema drift is detected.
+- [ ] B5 Backup frequency meets the declared recovery point; a restore is verified through application use including roles, grants and extensions; deletion records are reapplied after restore; storage growth, connections, locks, slow queries and backup failures are monitored with a named owner.
 
 ### R 99.9% service reliability
 
@@ -599,6 +758,9 @@ VoiceBridge/
   AGENTS.md                     project instructions
   CLAUDE.md                     imports AGENTS.md
   DEFECT-LOG.md                  escaped defects and corrective gates
+  DESIGN.md                     design usage notes pointing to the token source (P0.4)
+  TASKS.md                      ignored task tracker with status, owner and evidence (P0.3)
+  study/                        ignored learning notes; starts with README.md only (P0.3)
   .env.example                  safe environment names and examples
   apps/
     web/                        React dashboard and browser tests

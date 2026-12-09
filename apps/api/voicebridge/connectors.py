@@ -193,9 +193,11 @@ class RemoteTransport:
 
 
 class GoogleCalendar:
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, time_zone: str | None = None) -> None:
         self.settings = settings
         self.transport = RemoteTransport(settings, "calendar")
+        # Business IANA zone; without it Google stamps events with the account's zone.
+        self.time_zone = time_zone
 
     def headers(self) -> dict[str, str]:
         p = self.settings.provider
@@ -247,6 +249,9 @@ class GoogleCalendar:
             "etag": data.get("etag"),
         }
 
+    def moment(self, value: str) -> dict[str, str]:
+        return {"dateTime": value, **({"timeZone": self.time_zone} if self.time_zone else {})}
+
     def put(self, key: str, payload: dict[str, Any]) -> str:
         existing = self.get(key)
         headers = self.headers()
@@ -264,8 +269,8 @@ class GoogleCalendar:
         data = {
             "id": key,
             "summary": payload["service"],
-            "start": {"dateTime": payload["start"]},
-            "end": {"dateTime": payload["end"]},
+            "start": self.moment(payload["start"]),
+            "end": self.moment(payload["end"]),
             "extendedProperties": {"private": {"revision": str(payload["revision"])}},
         }
         if existing:
@@ -411,6 +416,9 @@ class Delivery:
                             "body": body,
                         },
                     )
+            except (httpx.ConnectError, httpx.ConnectTimeout) as exc:
+                # No connection means no request bytes reached n8n: safe to retry later.
+                raise RetryableFailure("followup_unavailable") from exc
             except httpx.TransportError as exc:
                 raise UnknownOutcome("followup_unverified") from exc
             if r.status_code != 200:

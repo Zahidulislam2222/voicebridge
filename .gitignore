@@ -65,3 +65,7 @@ Desktop.ini
 /PROJECT-DOSSIER.md.*
 /AGENTS.md.*
 /CLAUDE.md.*
+
+# Private learning notes and task tracker (global rules 21 and 25)
+/study/
+/TASKS.md

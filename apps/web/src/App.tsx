@@ -9,7 +9,9 @@ import type { ModalState, Mutation } from './workspace';
 import { confirmBooking } from './services/demo-service';
 import { Badge, Brand, Button, Icon, Modal, Notice } from './components/ui';
 import { Showcase } from './components/showcase';
-import { isPublicPage } from './protocol';
+import { isCorePage, isPublicPage } from './protocol';
+import { CoreClient } from './services/core-client';
+import { liveRoute } from './services/operator-routing';
 import { Conversation } from './components/conversation';
 import { RecordDetails } from './components/details';
 import { CoreConsole } from './components/core-console';
@@ -74,6 +76,29 @@ export function App() {
   const sidebarRef = useRef<HTMLElement>(null);
   const mobile = useSyncExternalStore(subscribeViewport, mobileSnapshot, () => false);
   const reduced = useReducedMotion();
+  // A signed-in owner sees live records; visitors keep the local workspace.
+  const [live, setLive] = useState<'unknown' | 'signed-in' | 'none'>(
+    settings.coreSessionAuth ? 'unknown' : 'none',
+  );
+  useEffect(() => {
+    if (!settings.coreSessionAuth) return;
+    let alive = true;
+    new CoreClient('')
+      .request<{ role: string }>('/auth/session')
+      .then((session) => {
+        if (alive) setLive(['owner', 'operator'].includes(session.role) ? 'signed-in' : 'none');
+      })
+      .catch(() => {
+        if (alive) setLive('none');
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (live !== 'signed-in' || current.page === 'engine' || isPublicPage(current.page)) return;
+    window.location.replace(liveRoute(current.page as PageId));
+  }, [live, current.page]);
   useEffect(() => {
     if (!mobile || !menu) return;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -187,7 +212,9 @@ export function App() {
           {content.fixedLabels.skip}
         </a>
         {current.page === 'engine' ? (
-          <CoreConsole />
+          <CoreConsole
+            initialPage={current.id && isCorePage(current.id) ? current.id : undefined}
+          />
         ) : isPublicPage(current.page) ? (
           <Showcase page={current.page} articleId={current.id} />
         ) : (
@@ -316,6 +343,9 @@ export function App() {
                     {content.labels.simulate}
                   </Button>
                 </div>
+                <Notice>
+                  {content.labels.demoNotice} <a href="#/engine">{content.labels.liveRecords}</a>
+                </Notice>
                 {role === 'viewer' && <Notice warning>{content.labels.viewerNotice}</Notice>}
                 {[
                   'calls',
@@ -358,7 +388,7 @@ export function App() {
                 <footer className="workspace-footer">
                   <span>
                     <Icon name="shield" size={14} />
-                    {content.labels.demoNotice}
+                    {content.labels.demo}
                   </span>
                   <a href="#/welcome">
                     {content.labels.showcase}

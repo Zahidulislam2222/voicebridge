@@ -7,7 +7,7 @@
   "start": "Start voice test",
   "stop": "End voice test",
   "idle": "No voice call is active.",
-  "starting": "Checking microphone, provider settings and call binding…",
+  "starting": "Checking microphone, provider settings and call binding\u2026",
   "connected": "Call connected. Speak to the receptionist, then end the call.",
   "ended": "Call ended. Refresh records to see the verified transcript and outcome.",
   "permission": "Microphone permission or a secure browser connection is required. No call was created if permission failed.",
@@ -38,5 +38,6 @@
     "native_owner_required": "Only the signed-in owner can start a voice call.",
     "csrf_required": "Your session needs refreshing before starting a call.",
     "authorization_required": "Sign in again before starting a call."
-  }
+  },
+  "callBudget": "calls per provider per window (hours)"
 }

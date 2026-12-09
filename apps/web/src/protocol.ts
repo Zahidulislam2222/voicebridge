@@ -27,8 +27,13 @@ export const corePageKeys = [
   'integrations',
   'evaluations',
   'audit',
+  'voices',
+  'usage',
+  'help',
 ] as const;
 export type CorePage = (typeof corePageKeys)[number];
+export const isCorePage = (value: string): value is CorePage =>
+  corePageKeys.some((page) => page === value);
 export const evaluationValues = ['Passed', 'Needs review', 'Not run'] as const;
 
 export const publicPageKeys = [
@@ -40,6 +45,9 @@ export const publicPageKeys = [
   'resources',
   'contact',
   'get-started',
+  'privacy',
+  'terms',
+  'help',
 ] as const;
 export type PublicPage = (typeof publicPageKeys)[number];
 export const editorialPageKeys = [
@@ -49,6 +57,9 @@ export const editorialPageKeys = [
   'company',
   'resources',
 ] as const;
+
+export const legalPageKeys = ['privacy', 'terms'] as const;
+export type LegalPage = (typeof legalPageKeys)[number];
 
 export const isPublicPage = (value: string): value is PublicPage =>
   publicPageKeys.some((page) => page === value);

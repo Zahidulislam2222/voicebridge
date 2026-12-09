@@ -47,6 +47,18 @@
     {
       "id": "audit",
       "label": "Audit"
+    },
+    {
+      "id": "voices",
+      "label": "Voices"
+    },
+    {
+      "id": "usage",
+      "label": "Usage"
+    },
+    {
+      "id": "help",
+      "label": "Help"
     }
   ],
   "booking": "Request appointment",
@@ -107,5 +119,11 @@
   "exportSnapshot": "Download current records",
   "exportTranscript": "Download local transcript",
   "exportSaved": "Download started. Keep the file private.",
-  "exportScope": "Downloads contain private business data. Records are bounded and include counts and truncation details; this is not a full backup. Transcript downloads contain local data only. Clearing a transcript cannot erase files already downloaded."
+  "exportScope": "Downloads contain private business data. Records are bounded and include counts and truncation details; this is not a full backup. Transcript downloads contain local data only. Clearing a transcript cannot erase files already downloaded.",
+  "voiceCurrent": "Current agent voice",
+  "voiceChange": "Change voice in the agent editor",
+  "usageRecords": "Stored records",
+  "usageCallsByProvider": "Calls by provider",
+  "usageJobsByStatus": "Follow-up jobs by status",
+  "usageScope": "Counts come from the live database for this business. Provider minutes and charges are shown in the Retell and Vapi dashboards."
 }

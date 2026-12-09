@@ -19,13 +19,21 @@ import type { CorePage } from '../protocol';
 import { Brand, Button, Field, Notice } from './ui';
 import { NativeCallPanel } from './native-call-panel';
 import { OwnerDownloads } from '../services/owner-downloads';
+import { usageSummary } from '../services/operator-routing';
+import { HelpAssistant } from './help-assistant';
 import './core-console.css';
 
-export function CoreConsole() {
+export function CoreConsole({ initialPage }: { initialPage?: CorePage } = {}) {
   const [credential, setCredential] = useState('');
   const [client, setClient] = useState<CoreClient | null>(null);
   const [state, setState] = useState<CoreSnapshot | null>(null);
-  const [page, setPage] = useState<CorePage>('overview');
+  const [page, setPage] = useState<CorePage>(initialPage ?? 'overview');
+  // Follow route changes (operator links) by adjusting state during render, not in an effect.
+  const [routedPage, setRoutedPage] = useState(initialPage);
+  if (initialPage !== routedPage) {
+    setRoutedPage(initialPage);
+    if (initialPage) setPage(initialPage);
+  }
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [pending, setPending] = useState(false);
@@ -50,6 +58,8 @@ export function CoreConsole() {
     null,
   );
   const [agent, setAgent] = useState<Agent | null>(null);
+  // A routed visit to the agent page starts from the live record until the owner edits it.
+  const agentForm = agent ?? (state?.agent ? agentDraft(state.agent) : null);
   const clearConnection = useCallback(() => {
     downloads?.dispose();
     setClient(null);
@@ -254,6 +264,7 @@ export function CoreConsole() {
                 className={page === item.id ? 'active' : ''}
                 onClick={() => {
                   setPage(item.id);
+                  window.history.replaceState(null, '', `#/engine/${item.id}`);
                   if (item.id === 'agent' && state?.agent) setAgent(agentDraft(state.agent));
                 }}
                 key={item.id}
@@ -497,13 +508,17 @@ export function CoreConsole() {
                   ))}
                 </>
               )}
-              {page === 'agent' && agent && (
+              {page === 'agent' && agentForm && (
                 <form
                   className="core-form"
                   onSubmit={(e) => {
                     e.preventDefault();
                     void action(async () => {
-                      const result = await client.request<AgentRecord>('/api/agent', 'PUT', agent);
+                      const result = await client.request<AgentRecord>(
+                        '/api/agent',
+                        'PUT',
+                        agentForm,
+                      );
                       setAgent(agentDraft(result));
                     });
                   }}
@@ -512,8 +527,8 @@ export function CoreConsole() {
                     <Field key={field} label={copy.fieldLabels[field]}>
                       <input
                         required
-                        value={agent[field]}
-                        onChange={(e) => setAgent({ ...agent, [field]: e.target.value })}
+                        value={agentForm[field]}
+                        onChange={(e) => setAgent({ ...agentForm, [field]: e.target.value })}
                       />
                     </Field>
                   ))}
@@ -682,6 +697,72 @@ export function CoreConsole() {
                     </p>
                   ))}
                 </>
+              )}
+              {page === 'voices' && (
+                <article className="panel core-record">
+                  <h3>{copy.voiceCurrent}</h3>
+                  <p>
+                    {state.agent
+                      ? `${state.agent.voice_id} · ${copy.revision} ${state.agent.revision}`
+                      : copy.empty}
+                  </p>
+                  {state.agent && (
+                    <Button
+                      onClick={() => {
+                        setPage('agent');
+                        window.history.replaceState(null, '', '#/engine/agent');
+                        setAgent(agentDraft(state.agent!));
+                      }}
+                    >
+                      {copy.voiceChange}
+                    </Button>
+                  )}
+                </article>
+              )}
+              {page === 'usage' &&
+                (() => {
+                  const usage = usageSummary(state);
+                  return (
+                    <>
+                      <p>{copy.usageScope}</p>
+                      {(
+                        [
+                          [copy.usageRecords, usage.records],
+                          [copy.usageCallsByProvider, usage.callsByProvider],
+                          [copy.usageJobsByStatus, usage.jobsByStatus],
+                        ] as const
+                      ).map(([title, rows]) => (
+                        <article className="panel core-record" key={title}>
+                          <h3>{title}</h3>
+                          {rows.length === 0 ? (
+                            <p>{copy.empty}</p>
+                          ) : (
+                            <dl>
+                              {rows.map(([label, value]) => (
+                                <div key={label}>
+                                  <dt>{label}</dt>
+                                  <dd>{value}</dd>
+                                </div>
+                              ))}
+                            </dl>
+                          )}
+                        </article>
+                      ))}
+                    </>
+                  );
+                })()}
+              {page === 'help' && (
+                <HelpAssistant
+                  ask={(question, signal) =>
+                    client.request(
+                      '/api/assistant/console',
+                      'POST',
+                      { question },
+                      signal,
+                      settings.coreRequestTimeoutMs * 4,
+                    )
+                  }
+                />
               )}
               {page === 'audit' &&
                 state.audit.map((row) => (

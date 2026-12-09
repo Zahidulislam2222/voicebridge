@@ -92,7 +92,11 @@
     "preferencesStep": "Your preferences",
     "readyStep": "Your workspace",
     "voiceLabel": "Choose a voice character",
-    "invalidForm": "Please enter complete, valid details. Fields cannot contain only spaces."
+    "invalidForm": "Please enter complete, valid details. Fields cannot contain only spaces.",
+    "privacyPolicy": "Privacy",
+    "termsOfUse": "Terms",
+    "legalNav": "Legal",
+    "help": "Help"
   },
   "hero": {
     "eyebrow": "YOUR BUSINESS, WITH A BETTER VOICE",
@@ -464,5 +468,109 @@
     "storyParallax": 70,
     "floatDistance": 12
   },
-  "teamChoices": ["Just me", "2\u201310 people", "11\u201350 people", "51+ people"]
+  "teamChoices": ["Just me", "2\u201310 people", "11\u201350 people", "51+ people"],
+  "legal": {
+    "contactEmail": "muhammadzahidulislam2222@gmail.com",
+    "updated": "9 December 2026",
+    "updatedLabel": "Last updated",
+    "contactLabel": "Questions or requests",
+    "privacy": {
+      "id": "privacy",
+      "eyebrow": "PRIVACY",
+      "title": "Privacy notice",
+      "intro": "VoiceBridge is a pilot AI voice receptionist operated by Zahidul Islam for one appliance-repair business. This notice explains what the pilot processes, why, and what you can ask for. It applies to callers in the United States and to the business owner who signs in.",
+      "sections": [
+        {
+          "heading": "You are talking to an AI",
+          "paragraphs": [
+            "The receptionist on a VoiceBridge call is an AI voice agent, not a person. It answers questions from the business's approved information and can check availability and book an appointment. You can ask for a person at any time, and the agent will arrange a callback instead of continuing."
+          ]
+        },
+        {
+          "heading": "What we process",
+          "paragraphs": [
+            "During a call: your voice audio, a written transcript, the phone number or browser session you call from, and the details you give for a booking, such as your name, contact details, service, date and time.",
+            "For the business owner: the Google account email used to sign in, session records and an audit trail of actions taken in the dashboard.",
+            "We do not collect payment card details, health information or information about children, and we do not sell or share personal information for advertising."
+          ]
+        },
+        {
+          "heading": "Why we process it",
+          "paragraphs": [
+            "To answer your questions, check availability, create or change the appointment you ask for, keep a record the business can review, send the confirmation you request, and keep the service secure and working."
+          ]
+        },
+        {
+          "heading": "Services that handle the data",
+          "paragraphs": [
+            "Voice calls run through Retell AI or Vapi, which provide speech recognition, the language model and the voice. Appointments are written to the business's Google Calendar. Contact records may be kept in the business's HubSpot CRM. Records are stored in a PostgreSQL database on a server operated for this pilot. Each provider processes data under its own terms."
+          ]
+        },
+        {
+          "heading": "Recording and transcripts",
+          "paragraphs": [
+            "Calls are transcribed so the business can review what was agreed. The business owner can redact a transcript from the dashboard. If you do not want your call transcribed, end the call and contact the business another way."
+          ]
+        },
+        {
+          "heading": "How long we keep it",
+          "paragraphs": [
+            "Booking and contact records are kept while the pilot runs and for as long as the business needs them to provide the service. Transcripts and records can be deleted on request. Encrypted backups are kept for a limited period and roll off; a deletion request is reapplied if a backup is ever restored."
+          ]
+        },
+        {
+          "heading": "Your choices",
+          "paragraphs": [
+            "You can ask what information we hold about you, ask us to correct it, or ask us to delete it. Email the address below and we will reply. Depending on where you live, you may have additional rights under your state's privacy law."
+          ]
+        },
+        {
+          "heading": "Changes",
+          "paragraphs": [
+            "We will update this notice if what the pilot processes changes, and change the date above."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "id": "terms",
+      "eyebrow": "TERMS",
+      "title": "Terms of use",
+      "intro": "These terms cover use of the VoiceBridge pilot website, voice receptionist and owner dashboard.",
+      "sections": [
+        {
+          "heading": "A pilot service",
+          "paragraphs": [
+            "VoiceBridge is a pilot operated by Zahidul Islam. It is provided as is, may change or stop at any time, and has no guaranteed availability."
+          ]
+        },
+        {
+          "heading": "AI answers can be wrong",
+          "paragraphs": [
+            "The voice agent answers from approved business information but can misunderstand or make mistakes. A booking is confirmed only when you hear or receive a confirmation. Check important details with the business directly."
+          ]
+        },
+        {
+          "heading": "Not for emergencies",
+          "paragraphs": [
+            "Do not use VoiceBridge for emergencies or urgent safety issues. Call your local emergency number instead."
+          ]
+        },
+        {
+          "heading": "Acceptable use",
+          "paragraphs": [
+            "Do not misuse the service, attempt to access other people's records, overload it, or try to make the agent act outside its purpose."
+          ]
+        },
+        {
+          "heading": "Privacy",
+          "paragraphs": ["How information is handled is described in the privacy notice."]
+        },
+        {
+          "heading": "Contact",
+          "paragraphs": ["Questions about these terms can be sent to the address below."]
+        }
+      ]
+    }
+  }
 }

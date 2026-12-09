@@ -1,0 +1,19 @@
+{
+  "title": "Help",
+  "aiNotice": "You're talking to VoiceBridge's AI help assistant. It answers from approved help articles and can't make changes for you.",
+  "intro": "Ask about VoiceBridge, its pages and plans. Answers come from approved help articles.",
+  "question": "Your question",
+  "placeholder": "For example: how are bookings confirmed?",
+  "ask": "Ask",
+  "stop": "Stop",
+  "reset": "New conversation",
+  "asking": "Looking for an answer...",
+  "stopped": "Stopped. Ask again when you're ready.",
+  "sources": "Sources",
+  "contact": "Contact the team",
+  "unavailable": "Help is unavailable right now. Navigation and forms still work; please contact the team.",
+  "workspace": "Your workspace now",
+  "attention": "Jobs needing attention",
+  "noAttention": "No jobs need attention.",
+  "integrations": "Integrations"
+}
