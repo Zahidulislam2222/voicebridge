@@ -56,8 +56,9 @@ provider billing check carried by the release. Follow-up email runs in capture m
 The architecture plan targets **1M+ registered accounts**, **1M+ active dashboard
 sessions** and **1M+ simultaneous voice calls**, plus a declared mixed workload, reached
 through measured stages (1K → 10K → 100K → 1M+). Availability objectives are **99.5%**
-for the current single-server stage and **99.9%** once a second failure domain exists,
-with a 24-hour recovery point and 4-hour recovery time. These are engineering targets
+for the current single-server stage (24-hour recovery point, 4-hour recovery time) and
+**99.9%** once a second failure domain exists (15-minute recovery point, 60-minute
+recovery time). These are engineering targets
 with defined indicators and exit evidence; they become claims only when measured. See
 the [capacity roadmap](docs/capacity/scaling-roadmap.md),
 [reliability plan](docs/reliability.md) and [delivery roadmap](docs/roadmap.md).
