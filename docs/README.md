@@ -12,7 +12,7 @@ The owner voice route allows a bounded three-minute Retell call once a current
 free-credit receipt (at most two hours old) is released; the deployed receipt is
 expired, so calls are refused before any provider request. Exact-call owner recovery
 works independently of creation. Real audio acceptance is met for Retell by one
-booked owner call with a synthetic caller and is open for Vapi. Unrestricted
+booked owner call (text-to-speech caller voice) and is open for Vapi. Unrestricted
 external mail remains disabled.
 Read the [current release evidence](evidence/assistant-release-20261210.md) before treating any older count
 or release note as current; voice-call results are in the

@@ -198,7 +198,7 @@ Everything only the owner can do is requested in one sitting before the affected
 | 1   | Confirm the next milestone's release type and the proposed stage objectives                          | Everything                  | Recorded decision                           |
 | 2   | Publish the Google OAuth consent configuration to production and re-consent                          | Calendar availability, P5.x | Token refresh works; no weekly expiry       |
 | 3   | Approve the scheduled credential rotation                                                            | H3, P0.7                    | New values recorded privately; old inactive |
-| 4   | Keep or cancel the synthetic booking left by the 2026-10-25 call                                     | Clean baselines for P3.1    | Calendar and database readback              |
+| 4   | Keep or cancel the booking left by the 2026-10-25 call (cancelled 2026-12-10)                                     | Clean baselines for P3.1    | Calendar and database readback              |
 | 5   | Sign in to the Retell and Vapi billing pages for a dated balance, card and recharge check            | Any call window             | Read-only receipt                           |
 | 6   | Approve a phone number and telephony cost, or defer the phone-path part                              | P4.2, P8.1                  | Money warning answered                      |
 | 7   | Decide the custom-voice route and rights basis for release use                                       | P4.1 release scope, P8.1    | Recorded basis                              |

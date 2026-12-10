@@ -20,7 +20,7 @@ unseen evaluation set for the help assistant (current held-out result 7/8 agains
 90% target). See the [release evidence](evidence/assistant-release-20261210.md).
 
 Status 2026-10-25: after backend releases 21 to 23, the fifth bounded owner Retell
-web call (synthetic test caller) joined audio, checked availability, booked and
+web call (text-to-speech caller voice) joined audio, checked availability, booked and
 completed its Calendar and CRM jobs. The five approved calls are used and the receipt
 has expired, so new calls need a fresh billing check and release. Next acceptance:
 the Vapi path, a pre-call Google token check and hours retrieval. See the
