@@ -87,7 +87,7 @@ two in development tooling only. zod 4.6.7, eslint 10.16.0 and typescript-eslint
 | Help page in a real browser | Cited answer rendered; no console errors |
 | Previous access keys (4 MCP surfaces) | All rejected with HTTP 401 |
 | New access keys | Official MCP SDK client passed on all four business/management surfaces |
-| Renewed Google token | Cancelling the earlier test booking removed its calendar event with a verified receipt |
+| Renewed Google token | Cancelling the October 2026-10-25 booking removed its calendar event with a verified receipt |
 
 ## Help assistant measurements
 
