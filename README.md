@@ -18,39 +18,47 @@ FastAPI/PostgreSQL core, durable workers and shared Retell/Vapi business tools.
 - Grounded knowledge with source revisions, bounded PDF parsing and abstention.
 - Provider-authenticated Retell/Vapi tools, active-call scope and scoped MCP interfaces.
 - Bounded owner records and local transcript downloads with tenant/role/CSRF checks and redaction protection.
+- Help assistant for visitors and operators: cited answers from versioned articles,
+  refusal of unsafe or action requests, per-client quotas and a capped, validated
+  model mode with retrieval fallback.
+- Live operator console pages for voices, usage and help, plus privacy and terms pages.
 
-## Implementation and roadmap
+## Current release
 
-The single-business frontend and backend are deployed on the existing server.
-Backend release 23 (2026-10-25) matched 16 backend files and 15 image source
-modules to the live server; frontend release 10 matched seven files. The full
-258-test backend suite and 108 frontend tests passed. One bounded owner-only
-booking previously received direct Calendar and CRM readbacks and one authorized
-email confirmation.
+Live since 2026-12-10: backend release `20261210-assistant-26` and frontend release
+`20261210-assistant-11` on a single server behind a TLS gateway. Both promotions
+matched every release file to the live server (16 backend files, 18 image source
+modules, 7 frontend files) and preserved all unrelated services. The full 312-test
+backend suite against real PostgreSQL and 116 frontend tests passed, along with type,
+lint, dependency-audit and secret/code scanning gates. See the
+[release evidence](docs/evidence/assistant-release-20261210.md).
 
-The owner voice route now allows a bounded three-minute Retell web call: the server
-seals a call capability into provider metadata, creates the call, binds its ID and
-only then hands the browser its media grant. Each call needs a current free-credit
-receipt valid for at most two hours. On 2026-10-25 the fifth owner web call, with a
-synthetic test caller, joined audio, checked availability and booked; the worker
-completed its Google Calendar and CRM jobs. The first four calls failed and are
-recorded with their fixes. That receipt has since expired, so new calls are refused
-before any provider request, and Vapi remains unattempted.
-Read-only owner recovery retires an exactly bound call from a verified provider
-receipt. The twelve presentation/operator destinations use controlled local state;
-`#/engine` is the persistent console. The roadmap accepts 26/50 implementation and
-0/30 readiness criteria. Unrestricted external email remains disabled. See the
-[current release evidence](docs/evidence/voice-calls-20261025.md), the
-[October 15 release](docs/evidence/tenant-export-release-20261015.md) and the
-[earlier release record](docs/evidence/pilot-verification.md).
+What the release proves in production today:
 
-The future architecture separately targets **1M+ registered accounts**, **1M+
-active dashboard sessions** and **1M+ simultaneous voice calls**, plus a declared
-mixed workload. None of these loads has been proven. Reliability planning
-sets a **99% baseline** and a **99.9% production objective** for defined service
-indicators; neither is an achieved uptime figure or contractual SLA. The
-[capacity roadmap](docs/capacity/scaling-roadmap.md) and
-[reliability plan](docs/reliability.md) state the measurements required.
+- A visitor can ask the help assistant and receive a cited answer from approved
+  articles; requests for secrets, other tenants or actions are refused.
+- The owner signs in with Google; console and API access is session, role and tenant
+  checked, and previous access keys are rejected after rotation.
+- A real Retell web call (2026-10-25) joined audio, checked availability and booked an
+  appointment; the worker completed the Google Calendar and CRM jobs. See the
+  [voice evidence](docs/evidence/voice-calls-20261025.md).
+- Bookings, cancellations and follow-ups run through a durable worker with receipts,
+  retries and explicit unknown-delivery states; a booking cancellation on 2026-12-10
+  removed its calendar event with a verified receipt.
+
+Owner voice calls are capped at three minutes, one at a time, and require a current
+provider billing check carried by the release. Follow-up email runs in capture mode.
+
+## Scale and availability targets
+
+The architecture plan targets **1M+ registered accounts**, **1M+ active dashboard
+sessions** and **1M+ simultaneous voice calls**, plus a declared mixed workload, reached
+through measured stages (1K → 10K → 100K → 1M+). Availability objectives are **99.5%**
+for the current single-server stage and **99.9%** once a second failure domain exists,
+with a 24-hour recovery point and 4-hour recovery time. These are engineering targets
+with defined indicators and exit evidence; they become claims only when measured. See
+the [capacity roadmap](docs/capacity/scaling-roadmap.md),
+[reliability plan](docs/reliability.md) and [delivery roadmap](docs/roadmap.md).
 
 ## Start developing
 
@@ -89,7 +97,8 @@ acceptance. Backend tests have their own environment requirements described in
 | Full documentation            | [Documentation index](docs/README.md)                                                                                 |
 | Architecture and contracts    | [Architecture](docs/architecture.md), [API](docs/api/README.md)                                                       |
 | Legal/privacy and security    | [Legal register](docs/legal-and-privacy.md), [security model](docs/security-model.md), [reporting](SECURITY.md)       |
-| Future concurrency and uptime | [Scaling](docs/capacity/scaling-roadmap.md), [reliability](docs/reliability.md)                                       |
+| AI assistant                  | [Assistant specification](docs/assistant-spec.md), [AI governance](docs/ai-governance.md)                             |
+| Scale and uptime targets      | [Scaling](docs/capacity/scaling-roadmap.md), [reliability](docs/reliability.md)                                       |
 | Deployment and recovery       | [Deployment](deploy/README.md), [operations](docs/core-engine-operations.md), [runbooks](docs/operations-runbooks.md) |
 | Delivery and contribution     | [Roadmap](docs/roadmap.md), [build plan](BUILD-PLAN.md), [contributing](CONTRIBUTING.md)                              |
 | Rights and dependencies       | [LICENSE](LICENSE), [notices](THIRD-PARTY-NOTICES.md)                                                                 |
@@ -109,6 +118,7 @@ python -m pytest
 python -m mypy
 python -m ruff check apps/api tests
 python -m bandit -q -ll -r apps/api
+python -m pip_audit -r requirements-runtime.lock --no-deps --disable-pip
 python -m build --no-isolation
 ```
 
@@ -122,6 +132,6 @@ exports stay outside Git. Historical evidence remains dated to its actual scope.
 configuration, providers, legal/privacy applicability, security, monitoring,
 runbooks and release evidence. [Future scaling](docs/capacity/scaling-roadmap.md)
 separates stored accounts, active sessions, simultaneous calls and mixed workloads.
-[Reliability](docs/reliability.md) defines 99% and 99.9% objectives, indicators,
+[Reliability](docs/reliability.md) defines 99.5% and 99.9% objectives, indicators,
 measurement and recovery acceptance. [Operations](docs/operations-runbooks.md)
 and [publication criteria](docs/publication-20261015-spec.md) describe safe delivery.

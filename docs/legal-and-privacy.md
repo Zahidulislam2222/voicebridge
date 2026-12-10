@@ -2,8 +2,12 @@
 
 This is an applicability and implementation register. Before each customer/region
 release, assign an owner to verify entities, purposes, recipient locations,
-provider contracts and legal decisions. Review date: 2026-10-25. This register
+provider contracts and legal decisions. Review date: 2026-12-10. This register
 identifies work for a specific release; it is not a jurisdiction-wide legal opinion.
+
+**Current scope decision (owner, 2026-12-09):** the current stage serves US
+businesses and callers only. EU, EEA and UK rows remain in the register as the
+assessment required before any expansion outside the US.
 
 | Area               | Applicability question                                          | Release evidence                                                                     |
 | ------------------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -26,6 +30,13 @@ the [FTC guide](https://www.ftc.gov/business-guidance/resources/complying-telema
 identifies FCC/TCPA and state-law overlap. California assessment uses
 [Attorney General guidance](https://oag.ca.gov/privacy/ccpa). Health deployments need
 an independent [HIPAA applicability review](https://www.hhs.gov/hipaa/for-professionals/privacy/index.html).
+
+All-party consent to record is commonly cited for California, Florida, Illinois,
+Maryland, Massachusetts, Montana, New Hampshire, Pennsylvania and Washington, and
+several other states apply all-party rules to some communications. Because callers
+may be anywhere, the receptionist announces AI and recording at the start of every
+call. Before stored recordings are enabled for customers, a caller who objects must be
+able to continue without being recorded.
 
 Recording and transcription need separate decisions. For example,
 [Washington law](https://app.leg.wa.gov/RCW/default.aspx?cite=9.73.030)
@@ -56,6 +67,12 @@ Confirm current text, thresholds and effective dates with qualified counsel.
 | US states    | State telemarketing laws, for example Florida's Telephone Solicitation Act  | Outbound solicitation calls or texts to residents                              |
 | US states    | State AI laws, for example Utah AI disclosure and Colorado SB 24-205       | Generative AI interaction disclosure; consequential decisions                  |
 | US states    | State data-breach notification statutes                                    | Unauthorized access to covered personal information                            |
+| US states    | Newer comprehensive privacy laws, for example Delaware, Iowa, Nebraska, New Hampshire, New Jersey, Tennessee, Minnesota, Maryland, Indiana, Kentucky and Rhode Island | Business meets a statute's thresholds; several include sensitive-data and minimization duties |
+| US states    | California CCPA regulations on automated decision-making technology, risk assessments and cybersecurity audits | Covered business uses automated decisions or processing that triggers an assessment or audit |
+| US states    | California BOT Act (Bus. & Prof. Code §17940 et seq.)                       | A bot communicates online with Californians to sell goods or services          |
+| US states    | Texas Responsible AI Governance Act (HB 149)                               | AI systems offered in Texas; disclosure and prohibited-use provisions          |
+| US states    | California companion-chatbot law (SB 243)                                  | Assessed as not applicable: neither assistant is a companion chatbot; reassess on any change of use |
+| US federal   | FCC TCPA consent-revocation rules (47 CFR §64.1200)                        | Any outbound call or text; honour revocation by any reasonable means           |
 | EU/EEA       | GDPR (Regulation (EU) 2016/679)                                             | Personal data of people in the EU/EEA or an EU establishment                   |
 | EU/EEA       | ePrivacy Directive 2002/58/EC and national implementations                 | Confidentiality of communications, terminal storage and electronic marketing   |
 | EU/EEA       | AI Act (Regulation (EU) 2024/1689), including Article 50 from 2 August 2026 | AI interaction notice, generated-content marking and prohibited-use screening  |
@@ -65,7 +82,9 @@ Confirm current text, thresholds and effective dates with qualified counsel.
 | UK           | UK GDPR, Data Protection Act 2018 and PECR                                  | Personal data of people in the UK or UK electronic marketing                   |
 | Any          | PCI DSS (industry standard)                                                 | Payment card data; the design avoids collecting card numbers by voice          |
 
-Current technical posture relevant to this checklist (2026-10-25): the owner call
+Current technical posture relevant to this checklist (2026-12-10): privacy and terms
+pages are published on the website; the help assistant shows an AI notice and cites
+its sources, does not log question text and never acts on a request; the owner call
 opens with an AI and recording notice; external email is capture-only with no
 recipients; no outbound calling exists; no voiceprint or speaker identification is
 created; card data is not requested; owner bookings write to the business's own

@@ -17,6 +17,7 @@ workstream; continuous coverage and alert delivery need their own acceptance.
 | Security | Scope/tenant denials, webhook failures, session abuse, anomalous export volume and secret findings | Security owner contains scope and preserves private evidence |
 | Providers/cost | Quota/rate-limit, timeout/error classes, approved spend envelope and disabled-execution drift | Integration owner stops unsafe admission and verifies account policy |
 | Recovery | Backup age/integrity, restore rehearsal, RPO/RTO and rollback readiness | Data/release owner records actual recovery evidence |
+| Help assistant | Answered/abstained/declined/limited rates, fallback reasons, latency, monthly model spend against the cap | Knowledge owner reviews unanswered questions and updates approved articles; maintainer acts on spend or fallback spikes |
 
 Assign named people and escalation coverage before wider customer operation. For
 this maintained repository, code/release ownership is recorded by the repository;

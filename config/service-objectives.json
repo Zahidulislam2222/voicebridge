@@ -6,7 +6,7 @@
   "stages": [
     {
       "id": "A",
-      "name": "Demo and pilot",
+      "name": "Pilot",
       "registeredUsers": 5,
       "concurrentDashboardSessions": 3,
       "concurrentCalls": 1,

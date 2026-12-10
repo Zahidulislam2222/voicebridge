@@ -34,6 +34,15 @@ UNKNOWN creation without a returned external ID stays manual. Any later creation
 still needs fresh free-entitlement verification. End-to-end audio/tool acceptance
 is met for Retell by one booked owner call and open for Vapi. See [current release evidence](../evidence/voice-calls-20261025.md).
 
+Help: `POST /api/assistant/public` accepts `{question}` (at most 500 characters)
+without a session and applies a per-client and a global hourly quota.
+`POST /api/assistant/console` requires the owner session, CSRF and tenant and may read
+that tenant's status only. Both return an AI notice, `status` (`answered`,
+`abstained`, `declined` or `limited`), a `reason` (for example `retrieved`,
+`unsafe_request`, `action_request`, `unknown`, `stale`, `conflicting`, `quota`),
+`mode`, the answer text and cited article IDs and titles. Neither executes actions. See the
+[assistant specification](../assistant-spec.md).
+
 Use stable operation IDs on retries, new IDs when intent changes, expected revisions
 and timezone-aware appointments. Present pending/conflict/unknown outcomes explicitly.
 Bound bodies, timeouts and response lists. Do not retry ambiguous provider writes or

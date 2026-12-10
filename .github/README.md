@@ -8,9 +8,10 @@ Permissions are read-only. There are no production secrets, provider calls, publ
 artifact uploads or deployments. Paid AI review stays disabled. Contributors use
 pull requests; sensitive reports use private vulnerability reporting.
 
-The [current release evidence](../docs/evidence/voice-calls-20261025.md)
-records local and live checks separately from CI. Future capacity, uptime and
-legal gates remain documented targets rather than repository checkmarks.
+The [current release evidence](../docs/evidence/assistant-release-20261210.md)
+records local and live checks separately from CI. Capacity, uptime and legal
+gates are documented targets with exit evidence rather than repository checkmarks.
+Pull request #9 (2026-12-10) merged after all five required checks passed.
 
 Main requires frontend, backend, Gitleaks, Bandit and Semgrep checks. Publish through
 a reviewed branch and protected pull request; verify the merged commit/tree and
