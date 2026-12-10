@@ -5,7 +5,7 @@ share this index. Current evidence and future acceptance gates have distinct sco
 
 The authenticated single-business frontend and backend are deployed. Backend
 release 26 (2026-12-10) passed 16/16 file and 18/18 source-module parity, frontend
-release 11 passed 7/7, the full 312-test backend suite passed and 116 frontend tests
+release 12 passed 7/7, the full 312-test backend suite passed and 116 frontend tests
 passed. The release adds the help assistant, application key rotation and patched
 dependencies.
 The owner voice route allows a bounded three-minute Retell call once a current

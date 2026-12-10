@@ -1,13 +1,13 @@
 # Release evidence — help assistant, key rotation and dependency hardening (2026-12-10)
 
-Backend release `20261210-assistant-26` and frontend release `20261210-assistant-11`
+Backend release `20261210-assistant-26` and frontend release `20261210-assistant-12`
 are the current live releases at https://voicebridge.zahidul-islam.com/. Source is
 `main` after [pull request #9](https://github.com/Zahidulislam2222/voicebridge/pull/9)
 (five of five checks green before merge). All times are UTC.
 
 ## What changed
 
-| Area | Before (backend 23 / frontend 10) | After (backend 26 / frontend 11) |
+| Area | Before (backend 23 / frontend 10) | After (backend 26 / frontend 11–12) |
 | --- | --- | --- |
 | Help | No in-product assistant | Public and console help assistant answering from 14 approved, versioned articles with cited sources |
 | Operator routes | Operator destinations used local browser state | A signed-in owner or operator is routed to the live console; new Voices, Usage and Help console pages |
@@ -17,7 +17,7 @@ are the current live releases at https://voicebridge.zahidul-islam.com/. Source 
 | Native call budget | Duration and concurrency caps | Plus a per-provider budget of calls per window (default 5 per 24 hours, maximum 10) |
 | Application keys | Keys from October | Five access keys and two encryption keys replaced; previous keys rejected |
 | Google Calendar token | Expired (`invalid_grant` on 2026-12-09) | Renewed token live; verified by a calendar write |
-| Vulnerable libraries | Authlib 1.8.0, pypdf 6.19.0, joserfc 1.7.5, certifi 2026.7.22, opentelemetry-api 1.45.1, setuptools 84.0.0 | Authlib 1.9.1, pypdf 6.21.4, joserfc 1.7.6, certifi 2026.10.18, opentelemetry-api 1.45.2, setuptools 84.1.0; pip-audit reports no known vulnerabilities in either lock file |
+| Vulnerable libraries | Authlib 1.8.0, pypdf 6.19.0, joserfc 1.7.5, certifi 2026.7.22, opentelemetry-api 1.45.1, setuptools 84.0.0 | Authlib 1.9.1, pypdf 6.21.4, joserfc 1.7.6, certifi 2026.10.18, opentelemetry-api 1.45.2, setuptools 84.1.0; pip-audit reports no known vulnerabilities in either lock file; npm: zod 4.6.7, eslint 10.16.0, typescript-eslint 8.75.0 with `npm audit` at 0 |
 | Tests | 258 backend, 108 frontend | 312 backend, 116 frontend |
 
 ## Verification before release
@@ -58,6 +58,23 @@ three application services back to the previous image with zero rollback errors 
 readiness stayed at 200. The job was confirmed to have failed before anything was
 sent, the guard was extended to accept exactly that pre-send state with an explicit
 approval, and release 26 carried the identical image.
+
+## Frontend release 12 — dependency patch
+
+GitHub reported open npm advisories after release 11: zod (memory exhaustion on
+oversized constrained collections; shipped in the browser bundle), cross-spawn
+(Windows command and argument injection) and minimatch (denial of service), the last
+two in development tooling only. zod 4.6.7, eslint 10.16.0 and typescript-eslint
+8.75.0 resolve all of them; `npm audit` reports 0 vulnerabilities.
+
+| Step | Result |
+| --- | --- |
+| Frontend gates | 116 tests, typecheck, lint, Prettier, build, release 6/6, engine-release 6/6, contracts and presentation 4/4 passed; CI frontend check passed |
+| Packaged artifact | 21 routes, 0 page errors, 0 CSP violations, 0 external requests; only the script hash in the CSP changed |
+| Drift before change | Live matched release 11, 7/7 files |
+| Promotion | 7/7 files identical, gateway identical, unauthenticated state 401 |
+| Live public browser test | 21 routes, 0 errors; a separate drift check afterwards matched 7/7 |
+| Live help | Readiness 200; public question answered from "How bookings are confirmed" |
 
 ## Live verification after release
 

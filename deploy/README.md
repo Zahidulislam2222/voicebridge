@@ -10,7 +10,7 @@ drift -> local snapshot/change/gates -> migration/rollback review -> deploy -> r
 acceptance -> local/live hashes. Production is a deployment target, not an editor.
 Preserve unrelated containers/gateway/database state; never delete working volumes.
 
-The current release (backend 26 and frontend 11, 2026-12-10) passed 16/16 backend
+The current release (backend 26 and frontend 12, 2026-12-10) passed 16/16 backend
 file, 18/18 image-module and 7/7 frontend parity, preserved 105 unrelated containers,
 and rotated the application keys under an explicit, allowlisted rotation approval
 that rejects any other configuration change. A guarded attempt before it rolled back

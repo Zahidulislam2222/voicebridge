@@ -10,7 +10,7 @@ shell arguments, screenshots or public evidence.
 The historical local engine meets eighteen verification criteria. The current
 authenticated single-business release is backend
 `20261210-assistant-26` with frontend
-`20261210-assistant-11`. The full 312-test backend suite and 116 frontend
+`20261210-assistant-12`. The full 312-test backend suite and 116 frontend
 tests passed; promotion matched 16/16 backend files and 18/18 image modules,
 frontend promotion matched 7/7 files, the gateway was unchanged and 105
 unrelated containers were preserved. Readiness passed at the recorded time.

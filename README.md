@@ -26,9 +26,11 @@ FastAPI/PostgreSQL core, durable workers and shared Retell/Vapi business tools.
 ## Current release
 
 Live since 2026-12-10: backend release `20261210-assistant-26` and frontend release
-`20261210-assistant-11` on a single server behind a TLS gateway. Both promotions
+`20261210-assistant-12` on a single server behind a TLS gateway. Both promotions
 matched every release file to the live server (16 backend files, 18 image source
-modules, 7 frontend files) and preserved all unrelated services. The full 312-test
+modules, 7 frontend files) and preserved all unrelated services. Frontend release 12
+is frontend release 11 rebuilt with patched npm dependencies; `npm audit` and
+`pip-audit` both report no known vulnerabilities. The full 312-test
 backend suite against real PostgreSQL and 116 frontend tests passed, along with type,
 lint, dependency-audit and secret/code scanning gates. See the
 [release evidence](docs/evidence/assistant-release-20261210.md).

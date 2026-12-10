@@ -23,7 +23,7 @@ table describes boundaries and open acceptance, not an ASVS certification.
 | Help assistant misuse         | Unsafe and action requests refused; approved articles only; no tools; cited sources | New unseen evaluation set and adversarial cases each release     |
 | Help cost or quota abuse      | Per-client and global hourly quotas; reserved-then-settled USD 10 monthly model cap | Edge rate limiting and bot controls before wider traffic         |
 | Stale or leaked keys          | Five access keys and two encryption keys rotated 2026-12-10; old keys return 401 | Scheduled rotation drills and short-lived credentials            |
-| Vulnerable dependencies       | pip-audit with no known vulnerabilities in both locks (2026-12-10); pinned locks | Automated advisory alerts and patch windows                      |
+| Vulnerable dependencies       | pip-audit and npm audit report no known vulnerabilities (2026-12-10); pinned locks | Automated advisory alerts and patch windows                      |
 
 ## Secrets and telemetry
 

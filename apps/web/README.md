@@ -46,8 +46,8 @@ Verify keyboard/focus behavior, narrow layouts, reduced motion, readable errors
 and actual CSP violation events. Exercise the exact built artifact. The existing
 bundle-size warning is tracked for route splitting and deferred visual modules.
 
-Frontend release 11 (2026-12-10) matched seven frontend files to the server after
-116 local tests and packaged browser checks of 21 routes; the live public browser test
+Frontend release 12 (2026-12-10, release 11 plus patched npm dependencies) matched
+seven frontend files to the server after 116 local tests and packaged browser checks of 21 routes; the live public browser test
 then passed with no errors. The earlier release matched seven frontend files to the
 server after local 108-test and packaged browser checks. It serves the artwork separately and
 compresses eligible HTML. A fresh Google owner sign-in and Calls-panel readback passed. The panel

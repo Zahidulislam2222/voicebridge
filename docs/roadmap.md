@@ -9,7 +9,7 @@ release closeout remain open in the
 [single-business acceptance](pilot-completion-spec.md). A successful deployment
 does not close those unrelated criteria.
 
-Status 2026-12-10: backend release 26 and frontend release 11 are live. They add the
+Status 2026-12-10: backend release 26 and frontend release 12 are live. They add the
 help assistant, live operator console routing, privacy and terms pages, business
 time-zone calendar events, retry-safe follow-up delivery, a per-provider call budget,
 application key rotation and patched dependencies. Acceptance stands at 27/50

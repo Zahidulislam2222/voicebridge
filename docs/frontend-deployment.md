@@ -1,7 +1,8 @@
 # Frontend publication and release handoff
 
 **Live:** https://voicebridge.zahidul-islam.com/ — frontend
-`20261210-assistant-11` and backend `20261210-assistant-26`. On 2026-12-10 the guarded
+`20261210-assistant-12` and backend `20261210-assistant-26`. Release 12 is release 11
+rebuilt with patched npm dependencies (zod 4.6.7). On 2026-12-10 each guarded
 promotion matched all seven frontend files, kept the site configuration identical and
 preserved 23 unrelated gateway files; the live public browser test passed 21 routes
 with no errors. See the [release evidence](evidence/assistant-release-20261210.md).
