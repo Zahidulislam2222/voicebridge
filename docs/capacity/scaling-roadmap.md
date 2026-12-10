@@ -19,16 +19,45 @@ excluding bursts/reconnects/retries. Use `concurrency = arrival rate × average 
 
 ## Current measured baseline
 
-| Dimension             | Current verified scope (2026-10-25)                       | Target                                |
+| Dimension             | Current verified scope (2026-12-10)                       | Target                                |
 | --------------------- | --------------------------------------------------------- | ------------------------------------- |
 | Deployment            | One shared server, five constrained services              | Regional cells with redundancy        |
 | Voice concurrency     | One owner call at a time, 180-second cap, receipt-gated   | 1M+ simultaneous calls (V4)           |
 | Dashboard sessions    | Single owner plus guarded local load criteria             | 1M+ active sessions (C4)              |
 | Registered accounts   | Single business tenant with owner identity                | 1M+ stored accounts                   |
-| Availability evidence | Point-in-time readiness and release parity                | 99% baseline, 99.9% production SLO    |
+| Availability evidence | Point-in-time readiness and release parity                | 99.5% now, 99.9% production objective |
 
 The gap between these columns is the work of stages C1–C4 and V1–V4; nothing in
-the current column is extrapolated to the target column.
+the current column is extrapolated to the target column. The latest bounded load
+measurement (local, four concurrent clients, 40 requests) recorded zero errors and a
+151 ms p95; the guard stops any run that pushes the shared host above 65% CPU.
+
+## Stage architecture
+
+| Stage | Users (registered / active / calls) | Architecture | Database | Availability objective |
+| --- | --- | --- | --- | --- |
+| A (now) | 5 / 3 / 1 | One server: API, worker, observer containers behind a TLS gateway | One PostgreSQL, daily and pre-release backups | 99.5% |
+| B | 1,000 / 100 / 10 | Same server while measured headroom allows; per-tenant quotas | Connection pool limits, indexed queries, pagination | 99.5% |
+| C1 | up to 1,000 concurrent sessions | Two API replicas behind a load balancer; worker separated | Managed PostgreSQL with point-in-time recovery | 99.9% once a second failure domain exists |
+| C2 | 10,000 concurrent sessions | Stateless API autoscaling, CDN for static assets, edge rate limiting | Primary plus read replicas; connection pooler | 99.9% |
+| C3 | 100,000 concurrent sessions | Partitioned workers, transactional outbox to a durable queue, multi-zone | Tenant-partitioned storage, automated failover | 99.9% |
+| C4 / V4 | 1M+ sessions and 1M+ simultaneous calls | Regional cells with tenant placement, global routing and provider admission control | Sharded tenant partitions per region with tested regional recovery | 99.9% or higher per cell |
+
+Each move up a row happens only after the current row's exit evidence passes and the
+next row's cost envelope is approved.
+
+## Sizing at the 1M+ target
+
+| Quantity | Assumption | Result |
+| --- | --- | --- |
+| Dashboard requests | 1M active sessions refreshing every 30 seconds | about 33,333 requests/second before writes |
+| Call admissions | 1M simultaneous calls lasting 5 minutes | about 3,333 new calls/second in steady state |
+| Business tool calls | 3 tool calls per call | about 10,000 tool requests/second |
+| Database connections | 50 connections per partition behind a pooler | at least 200 partitions for 10,000 pooled connections |
+| Burst headroom | Reconnect storm after a regional failover | 2× steady state, absorbed by admission control and queues |
+
+These figures size the design; they are recalculated from measured inputs at every
+stage.
 
 ## Target topology
 

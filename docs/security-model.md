@@ -20,6 +20,10 @@ table describes boundaries and open acceptance, not an ASVS certification.
 | Transcript/privacy leakage    | Owner/tenant checks, ended-call redaction and late-event tombstone               | Provider deletion, backup replay and rights-request rehearsal    |
 | Cost or quota exhaustion      | Expiring free-credit receipt, 180-second cap, one owner call, exact profiles     | Distributed admission, account quotas and real-call limits       |
 | Provider configuration drift  | Whole-object live agent/LLM comparison with an approved snapshot before create   | Scheduled readback and alerting on provider schema growth        |
+| Help assistant misuse         | Unsafe and action requests refused; approved articles only; no tools; cited sources | New unseen evaluation set and adversarial cases each release     |
+| Help cost or quota abuse      | Per-client and global hourly quotas; reserved-then-settled USD 10 monthly model cap | Edge rate limiting and bot controls before wider traffic         |
+| Stale or leaked keys          | Five access keys and two encryption keys rotated 2026-12-10; old keys return 401 | Scheduled rotation drills and short-lived credentials            |
+| Vulnerable dependencies       | pip-audit and npm audit report no known vulnerabilities (2026-12-10); pinned locks | Automated advisory alerts and patch windows                      |
 
 ## Secrets and telemetry
 
@@ -74,6 +78,16 @@ row budget. Overflow contributes a marker and durable cumulative counters. Denia
 locks are separate from booking locks. Audit-storage failure returns a sanitized
 unavailable result and never grants a denied action. This budget is not a WAF,
 network flood defence or complete retention policy.
+
+## Frameworks
+
+| Framework | Use in this project | Status |
+| --- | --- | --- |
+| OWASP ASVS 5.0 | Control checklist for authentication, sessions, access control, validation and logging | Mapped by threat above; Level 2 review planned |
+| OWASP Top 10 for LLM Applications | Prompt injection, sensitive disclosure, excessive agency and unbounded consumption controls for both AI systems | Implemented controls listed in [AI governance](ai-governance.md) |
+| NIST Cybersecurity Framework 2.0 | Govern, identify, protect, detect, respond and recover structure for operations | Runbooks, monitoring and recovery documents follow it |
+| NIST AI RMF 1.0 | Govern, map, measure and manage AI risk | [AI governance](ai-governance.md) |
+| SOC 2 Type II | Independent attestation for customers that require it | Roadmap item after the production stage; not started |
 
 ## Verification and wider-release requirements
 

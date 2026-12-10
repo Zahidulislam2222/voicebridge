@@ -4,6 +4,13 @@ Frontend gates: tests, TypeScript, ESLint, formatting, Vite build, exact browser
 artifact and release/contract checks. Backend: pytest, strict Mypy, Ruff, Bandit,
 Gitleaks, Semgrep and wheel/sdist. Advisory checks run before releases/lock changes.
 
+Current counts (2026-12-10): 312 backend tests against real PostgreSQL and 116
+frontend tests. pip-audit reports no known vulnerabilities in either lock file. The
+help assistant has a development set, two retired held-out sets and a current
+held-out set; its tests require full refusal accuracy, no unsafe output and no
+regression below the recorded held-out answer rate. See the
+[release evidence](evidence/assistant-release-20261210.md).
+
 ## Install and verify commit hooks
 
 Install pre-commit and provide `gitleaks`, `bandit` and Python on the commit process's

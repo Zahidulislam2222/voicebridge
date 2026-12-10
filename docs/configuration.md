@@ -49,11 +49,25 @@ safe JSON filename validator. Reports expose record limits, counts and truncatio
 Changing these settings does not require business-service edits. The current
 bounded records export is not a database backup.
 
+## Help assistant
+
+`config/assistant.json` is the validated owner of assistant behaviour: retrieval
+(`topK`, `minScore`, `minCoverage`, `conflictMargin`, `maxArticleAgeDays`), limits
+(`maxQuestionChars`, `publicRequestsPerHour`, `publicRequestsPerClientPerHour`,
+`consoleRequestsPerDay`), the monthly model budget in USD, token prices and model
+settings. `data/core/assistant-knowledge.json` holds the approved articles with
+owners and review dates. `VB_ASSISTANT_FILE` selects the file and `VB_ASSISTANT_MODE`
+is `retrieval` (default) or `model`; model mode also needs a server-side provider key
+and never exposes it to the browser. Changing a threshold, quota, price or article is
+a data edit with tests, not a code change.
+
 ## Secret rotation and recovery
 
 Identify every consumer before rotation, deploy the new scoped value through private
 configuration, verify both authorized and rejected paths, then revoke the old value.
-Document the rotation date and recovery route privately. Do not publish keys,
+Document the rotation date and recovery route privately. The 2026-12-10 release
+rotated five access keys and two encryption keys through an allowlisted rotation
+approval in the guarded upgrade; the previous keys were verified to return 401. Do not publish keys,
 sessions, webhook secrets, provider IDs tied to private infrastructure, reset codes,
 raw request headers or a credential-bearing deployment profile.
 

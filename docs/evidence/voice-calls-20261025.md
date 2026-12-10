@@ -6,7 +6,7 @@ web calls. Frontend `20261015-tenant-exports-10` was unchanged. This record supe
 the current-state lines of the [backend 20 evidence](voice-release-20261025.md),
 which remains the dated record for that release.
 
-The caller in every call was a synthetic test voice played through speakers into the
+The caller in every call was a text-to-speech voice played through speakers into the
 browser microphone. The Retell agent, the FastAPI engine and worker, PostgreSQL,
 Google Calendar and the HubSpot CRM record were all live. No phone number was used:
 these were browser web calls.
@@ -37,7 +37,7 @@ Call 5 in order: the opening-hours question abstained instead of guessing;
 stored booking `5f37df2c` for `Appliance repair` at 2026-10-27T14:00Z; the worker
 completed the Google Calendar and CRM jobs and the event appeared in Google Calendar.
 The follow-up email job ended as dead with `synthetic_recipient_required`. That is
-intended: follow-ups go only to approved test recipients, and the synthetic caller's
+intended: follow-ups go only to approved recipients, and the text-to-speech caller's
 example address is not one.
 
 All five calls used the Retell free trial credit, at roughly USD 0.16 each. The
@@ -63,4 +63,5 @@ check and release.
   readiness check yet exercises the Google token before a call.
 - One successful call is a functional result, not a reliability or capacity measurement.
   The original roadmap stays at 26/50 implementation and 0/30 readiness criteria.
-- The synthetic test booking remains on the calendar.
+- The booking from that call remained on the calendar until it was cancelled on
+  2026-12-10 with a verified calendar receipt.

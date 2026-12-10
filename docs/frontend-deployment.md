@@ -1,10 +1,12 @@
 # Frontend publication and release handoff
 
 **Live:** https://voicebridge.zahidul-islam.com/ — frontend
-`20261015-tenant-exports-10` and backend `20261025-video-call-23`. On
-2026-10-25 a read-only check matched all seven live frontend files to release 10;
-the backend changes needed no new frontend release. The record below describes the
-October 15 promotion.
+`20261210-assistant-12` and backend `20261210-assistant-26`. Release 12 is release 11
+rebuilt with patched npm dependencies (zod 4.6.7). On 2026-12-10 each guarded
+promotion matched all seven frontend files, kept the site configuration identical and
+preserved 23 unrelated gateway files; the live public browser test passed 21 routes
+with no errors. See the [release evidence](evidence/assistant-release-20261210.md).
+The record below describes the earlier October 15 promotion.
 Guarded promotion verified7 frontend files,16 backend release files and15 runtime
 modules, preserving13 gateway files and57 neighboring containers. The backend
 backup passed format/digest checks; this particular backup was not restored.

@@ -141,7 +141,7 @@ These values are proposals, not measurements. The owner confirms them in P0.6; a
 
 | Stage            | Workload                                                                                                                 | Placement                                                                             | Status                               |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- | ------------------------------------ |
-| A Demo and pilot | One owner business, one concurrent call, a handful of dashboard users                                                    | Existing shared server; single failure domain                                         | Deployed; limits are configured caps |
+| A Pilot          | One owner business, one concurrent call, a handful of dashboard users                                                    | Existing shared server; single failure domain                                         | Deployed; limits are configured caps |
 | B Normal use     | 500–1,000 registered users; daily/concurrent users, request rate, call arrivals, payloads and burst length defined first | Same server only if its measured headroom allows; otherwise free-allowance components | Not defined, not measured            |
 | C Growth         | Tens to hundreds of thousands of users; replicas and managed database chosen from stage B measurements                   | Paid; exact-cost approval first                                                       | Future                               |
 | D Million-scale  | Workstream S targets and mixed workload                                                                                  | Needs upstream provider commitments                                                   | Future                               |
@@ -198,7 +198,7 @@ Everything only the owner can do is requested in one sitting before the affected
 | 1   | Confirm the next milestone's release type and the proposed stage objectives                          | Everything                  | Recorded decision                           |
 | 2   | Publish the Google OAuth consent configuration to production and re-consent                          | Calendar availability, P5.x | Token refresh works; no weekly expiry       |
 | 3   | Approve the scheduled credential rotation                                                            | H3, P0.7                    | New values recorded privately; old inactive |
-| 4   | Keep or cancel the synthetic booking left by the 2026-10-25 call                                     | Clean baselines for P3.1    | Calendar and database readback              |
+| 4   | Keep or cancel the booking left by the 2026-10-25 call (cancelled 2026-12-10)                                     | Clean baselines for P3.1    | Calendar and database readback              |
 | 5   | Sign in to the Retell and Vapi billing pages for a dated balance, card and recharge check            | Any call window             | Read-only receipt                           |
 | 6   | Approve a phone number and telephony cost, or defer the phone-path part                              | P4.2, P8.1                  | Money warning answered                      |
 | 7   | Decide the custom-voice route and rights basis for release use                                       | P4.1 release scope, P8.1    | Recorded basis                              |
@@ -535,7 +535,7 @@ Acceptance criteria:
 - [ ] P11.4 Request, context and output sizes, per-user quotas, tool-step, retry and timeout caps and the spending cap are enforced; provider outage or quota exhaustion degrades to retrieval-only with no paid fallback, and core navigation and forms stay usable.
 - [ ] P11.5 Evaluation thresholds are met on the held-out set; mobile, keyboard and screen-reader checks cover streaming, stop and restart; incorrect answers, tool errors, latency and cost are monitored; prompt, model and knowledge releases are versioned with rollback.
 
-Evidence: specification, evaluation report, adversarial test results, real browser walkthrough on both surfaces and a fresh review verdict. A stub or demo does not prove live execution; re-run affected evaluations after any model, prompt, tool or knowledge change.
+Evidence: specification, evaluation report, adversarial test results, real browser walkthrough on both surfaces and a fresh review verdict. A stub or placeholder does not prove live execution; re-run affected evaluations after any model, prompt, tool or knowledge change.
 
 ## Domain contracts and API boundaries
 

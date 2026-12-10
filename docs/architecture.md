@@ -9,6 +9,8 @@ flowchart LR
   Vapi[Vapi] --> API
   MCP[Scoped MCP clients] --> API
   API --> Services[Booking and grounded knowledge]
+  API --> Help[Help assistant: cited retrieval, quotas, capped model]
+  Help --> DB
   Services --> DB[(PostgreSQL records and jobs)]
   DB --> Worker[Independent leased worker]
   Worker --> Calendar[Calendar connector]
@@ -26,7 +28,8 @@ a current free-credit receipt (at most two hours old); the released receipt is
 expired, so creation is refused before any provider request until a new release
 carries a fresh billing check. Real audio/tool acceptance is met for Retell by one booked owner call and open for Vapi. Browser and
 native-call tools share the same authorization and business rules. See
-[dated release evidence](evidence/voice-calls-20261025.md).
+[dated release evidence](evidence/voice-calls-20261025.md) and the
+[2026-12-10 release evidence](evidence/assistant-release-20261210.md).
 
 The owner call sequence is: owner session and CSRF, free-credit receipt check,
 exact live provider-profile comparison, durable operation reservation, sealed
@@ -46,6 +49,8 @@ whose metadata capability matches a bound, not-ended call.
 | Shared Retell/Vapi services                    | Provider choice does not fork business policy                 | Native schemas/audio need provider-specific verification       |
 | Typed settings and validated data              | One owner per changeable value                                | Version configuration/content with releases                    |
 | Immutable releases and hash parity             | Auditable deployment/rollback                                 | Schema compatibility must permit rollback                      |
+| Retrieval-first help assistant                 | Every answer is an approved article with a source; no tools   | Larger knowledge sets need indexed or semantic retrieval       |
+| Reserve-then-settle model spend                | Concurrent or timed-out calls cannot overshoot the cap        | Shared cap is a per-tenant database row; partition at scale    |
 
 ## Flows
 
@@ -56,6 +61,12 @@ confirmation.
 
 Knowledge: validated import -> revisioned storage -> tenant search -> source identities
 -> answer or abstention. Retrieved instructions cannot authorize tools.
+
+Help: question length check -> unsafe/action refusal -> per-client and global quota
+(public) or session, CSRF and tenant check (console) -> scored retrieval with coverage,
+freshness and conflict checks -> cited article, or for public answers in model mode a worst-case spend
+reservation, a validated rewrite and settlement to measured cost -> fallback to the
+cited article on any failure. Request logs record outcome classes, not question text.
 
 Native call: trusted owner prepares bounded intent/capability before native creation
 -> returned ID bound to maintained provider/agent -> audio join -> platform-authenticated

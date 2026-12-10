@@ -65,7 +65,22 @@ Run pytest, Mypy, Ruff, Bandit, secret scans and Python builds. See
 [testing](../../docs/testing.md), [API](../../docs/api/README.md),
 [architecture](../../docs/architecture.md) and
 [operations](../../docs/core-engine-operations.md) and the dated
-[current release evidence](../../docs/evidence/voice-calls-20261025.md).
+[current release evidence](../../docs/evidence/assistant-release-20261210.md).
+The current suite has 312 tests against real PostgreSQL.
+
+## Help assistant
+
+`voicebridge/assistant.py` answers public and console help questions from
+`data/core/assistant-knowledge.json` (versioned, owner-approved articles) using
+token-overlap retrieval with minimum score and coverage, freshness and conflict
+checks, and cites every answer. Requests for secrets, other tenants or actions are
+refused, and the assistant never executes tools. `config/assistant.json` owns
+retrieval thresholds, quotas (global and per-client hourly public limits and a daily
+console limit), the monthly model budget and model settings. With
+`VB_ASSISTANT_MODE=model` and a server-side key, a model rewrites public answers from
+the cited articles inside a reserved and settled spend cap; any failure falls back to
+the cited article. See the
+[assistant specification](../../docs/assistant-spec.md).
 
 ## Records and local transcript exports
 

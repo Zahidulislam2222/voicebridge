@@ -1,10 +1,18 @@
 # Reliability, uptime objectives and recovery
 
-Future baseline: **99%**. Production objective: **99.9%** for declared service
-indicators. Neither has been proven by the current single-server release.
-The build plan retains its stronger production gate. An SLA requires a separate
-contract, eligibility and remedies. Recorded observation scope is in
-[deployment evidence](evidence/tenant-export-release-20261015.md).
+Owner-confirmed objectives (2026-12-09, versioned in
+[`config/service-objectives.json`](../config/service-objectives.json)):
+
+| Stage | Objective per indicator | Recovery point (RPO) | Recovery time (RTO) | Applies when |
+| --- | --- | --- | --- | --- |
+| Current single-server stage | **99.5%** over 30 days | 24 hours | 4 hours | Now; daily backups |
+| Production stage | **99.9%** over 30 days | 15 minutes | 60 minutes | After a second failure domain and point-in-time recovery exist |
+
+Both are objectives with defined indicators, not achieved figures; a 99%+ claim is
+made only from a complete measured window. Error-budget policy: when an indicator's
+remaining 30-day budget falls below 25%, non-fix releases for that service pause until
+it recovers. An SLA requires a separate contract, eligibility and remedies. Latest
+release evidence: [2026-12-10](evidence/assistant-release-20261210.md).
 
 | Indicator | Good event                                            | Measurement                                                  |
 | --------- | ----------------------------------------------------- | ------------------------------------------------------------ |
@@ -14,9 +22,11 @@ contract, eligibility and remedies. Recorded observation scope is in
 | Voice     | Admitted call meets setup/audio/tool requirements     | Calls within approved quota; setup/audio/tools separated     |
 | Website   | Required routes remain usable within budget           | Actual requests plus declared external probe cadence         |
 
-As of backend release 23 (2026-10-25) the voice indicator has five owner web calls
-and one booking, too few events for an indicator; owner calls stay receipt-gated. Point-in-time readiness and
-release parity passed; no thirty-day window has been measured.
+As of backend release 26 (2026-12-10) the voice indicator has five owner web calls
+and one booking, too few events for an indicator; owner calls stay receipt-gated.
+Point-in-time readiness and release parity passed, and one guarded promotion attempt
+rolled back automatically with zero errors while readiness stayed at 200. No
+thirty-day window has been measured yet.
 
 Use rolling thirty-day and shorter burn-rate windows. Record workload/release,
 sample count, errors, latency histograms and unknown telemetry intervals. Keep
@@ -43,7 +53,7 @@ human handoff; mid-call provider switching has its own native-flow contract.
 
 The latest deployment passed release-file parity and point-in-time readiness;
 those checks establish neither a full observation window nor tolerance of this
-host's failure. A 99% or 99.9% achieved claim requires the declared eligible
+host's failure. A 99.5% or 99.9% achieved claim requires the declared eligible
 traffic, complete 30-day telemetry, error classification and measured results for
 each named indicator. Voice remains outside an achieved indicator until real calls
 and their setup, audio and tool results are observed.
@@ -55,8 +65,9 @@ rollout is an exercised goal, not a guarantee against every failure.
 
 ## Disaster recovery
 
-Planning objectives: RPO at most fifteen minutes and RTO at most sixty minutes for
-the defined failure class. Validate before contractual use. Evaluate WAL/PITR,
+Current stage: RPO 24 hours and RTO 4 hours from daily logical backups plus a
+pre-release backup at every promotion. Production stage: RPO at most fifteen minutes
+and RTO at most sixty minutes for the defined failure class. Validate before contractual use. Evaluate WAL/PITR,
 encryption, independent storage, key recovery and regional placement; logical
 snapshots alone do not meet every recovery objective.
 
@@ -83,7 +94,7 @@ policy and owner. Protect business correctness during overload rather than count
 incorrect or duplicated bookings as successful availability.
 
 Publish the exact observation window, release/workload, numerator/denominator,
-latency distribution, missing intervals and incidents. The99% baseline and 99.9%
+latency distribution, missing intervals and incidents. The 99.5% current-stage and 99.9%
 production objective use explicit error-budget policies; contract SLA terms need
 their own approved scope/remedies. A short deployment check cannot establish a
 rolling 30-day result. Follow [Google SLO practice](https://sre.google/workbook/implementing-slos/)

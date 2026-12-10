@@ -11,7 +11,7 @@ acceptance stages. Earlier evidence is historical until explicitly rechecked.
 - [x] F02 Calendar, CRM, voice and delivery execution have independent,
       default-disabled typed configuration. Enabling a free connector cannot enable
       voice usage or arbitrary recipients. Examples and configuration tests cover it.
-- [x] F03 A confirmed owner-only test booking reaches the selected existing Google
+- [x] F03 A confirmed owner-only booking reaches the selected existing Google
       Calendar; readback matches, retries reconcile, and cancel/reschedule are checked.
 - [x] F04 The approved test contact reaches the existing CRM, with readback and
       visible authorization/failure/recovery states.
